@@ -471,6 +471,10 @@ function ensureMap(){
 function dashboard(){
  $("login").classList.add("hidden");
  $("dashboard").classList.remove("hidden");
+
+ // Display couple code
+ $("roomCode").textContent=room||"Loading...";
+
  setup();
  syncNativeTracking();
 
