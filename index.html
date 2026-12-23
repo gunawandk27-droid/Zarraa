@@ -194,38 +194,46 @@ function setup(){
 }
 
 async function create(){
- nickname=($("nickname").value.trim()||"Together user").slice(0,24);
- if(!user){say("Connecting your account… please try again.");return;}
- $("createBtn").disabled=true;
- say("Creating your couple space…");
- try{
-  let c,created=false;
-  for(let attempt=0;attempt<8&&!created;attempt++){
-   c=codegen();
-   const roomRef=ref(db,`rooms/${c}`);
-   const roomSnapshot=await get(roomRef);
-   if(roomSnapshot.exists())continue;
-   const now=Date.now();
-   await set(roomRef,{members:{[user.uid]:{name:nickname,joinedAt:now}}});
-   try{
-    await set(ref(db,`invites/${c}`),{room:c,createdAt:now});
-    created=true;
-   }catch(e){
-    await remove(roomRef);
-    throw e;
-   }
+  nickname = ($("nickname").value.trim() || "Together user").slice(0,24);
+
+  if(!user){
+    say("Connecting your account. Please try again.");
+    return;
   }
-  if(!created)throw new Error("Could not reserve a unique code. Please try again.");
-  room=c;
-  localStorage.setItem("together_room",room);
-  localStorage.setItem("together_name",nickname);
-  await activity(nickname+" created a Together space.");
-  dashboard();
- }catch(e){
-  say("Could not create code: "+(e.code||e.message));
- }finally{
-  $("createBtn").disabled=false;
- }
+
+  $("createBtn").disabled = true;
+  say("Creating your couple space...");
+
+  try {
+    const c = codegen();
+    const now = Date.now();
+
+    await set(ref(db, `rooms/${c}`), {
+      members: {
+        [user.uid]: {
+          name: nickname,
+          joinedAt: now
+        }
+      }
+    });
+
+    await set(ref(db, `invites/${c}`), {
+      room: c,
+      createdAt: now
+    });
+
+    room = c;
+    localStorage.setItem("together_room", room);
+    localStorage.setItem("together_name", nickname);
+
+    await activity(nickname + " created a Together space.");
+    dashboard();
+
+  } catch(e) {
+    say("Could not create code: " + (e.code || e.message));
+  } finally {
+    $("createBtn").disabled = false;
+  }
 }
 
 async function join(){
