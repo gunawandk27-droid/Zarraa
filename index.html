@@ -312,6 +312,7 @@ window.addEventListener("pageshow",()=>{
 
 function setup(){
  cleanup();
+ startSharedDrawing();
 
  // Couple members and partner UID
  offs.push(onValue(ref(db,`rooms/${room}/members`),s=>{
@@ -616,6 +617,198 @@ $("startLoc").onclick=async()=>{
   maximumAge:0
  });
 };
+ 
+/* =========================
+   SHARED DRAWING
+========================= */
+
+let drawingCanvas = $("sharedCanvas");
+let drawingCtx = drawingCanvas.getContext("2d");
+let currentStroke = null;
+let currentStrokeRef = null;
+let lastDrawingSync = 0;
+let drawingStrokes = {};
+
+function resizeDrawingCanvas() {
+    const rect = drawingCanvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+
+    drawingCanvas.width = rect.width * dpr;
+    drawingCanvas.height = rect.height * dpr;
+
+    drawingCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    renderSharedDrawing();
+}
+
+function renderSharedDrawing() {
+    if (!drawingCtx) return;
+
+    const rect = drawingCanvas.getBoundingClientRect();
+
+    drawingCtx.clearRect(0, 0, rect.width, rect.height);
+    drawingCtx.fillStyle = "#ffffff";
+    drawingCtx.fillRect(0, 0, rect.width, rect.height);
+
+    Object.values(drawingStrokes).forEach(stroke => {
+        if (!stroke || !Array.isArray(stroke.points)) return;
+
+        const points = stroke.points;
+        if (!points.length) return;
+
+        drawingCtx.beginPath();
+        drawingCtx.strokeStyle = stroke.color || "#ff69a4";
+        drawingCtx.lineWidth = stroke.size || 5;
+        drawingCtx.lineCap = "round";
+        drawingCtx.lineJoin = "round";
+
+        points.forEach((point, index) => {
+            const x = point.x * rect.width;
+            const y = point.y * rect.height;
+
+            if (index === 0) {
+                drawingCtx.moveTo(x, y);
+            } else {
+                drawingCtx.lineTo(x, y);
+            }
+        });
+
+        drawingCtx.stroke();
+    });
+}
+
+function startSharedDrawing() {
+    if (!room || !user) return;
+
+    const drawingRef = ref(
+        db,
+        `rooms/${room}/sharedDrawing`
+    );
+
+    offs.push(onValue(drawingRef, snapshot => {
+        drawingStrokes = snapshot.val() || {};
+        renderSharedDrawing();
+        $("drawingStatus").textContent =
+            "💗 Connected! Drawing is shared with your partner.";
+    }));
+
+    if (drawingCanvas.dataset.bound === "true") return;
+
+    drawingCanvas.dataset.bound = "true";
+
+    resizeDrawingCanvas();
+
+    window.addEventListener("resize", resizeDrawingCanvas);
+
+    drawingCanvas.addEventListener("pointerdown", event => {
+        if (!room || !user) return;
+
+        event.preventDefault();
+
+        const rect = drawingCanvas.getBoundingClientRect();
+
+        currentStroke = {
+            color: $("drawEraser").dataset.active === "true"
+                ? "#ffffff"
+                : $("drawColor").value,
+            size: Number($("drawSize").value),
+            points: [{
+                x: (event.clientX - rect.left) / rect.width,
+                y: (event.clientY - rect.top) / rect.height
+            }]
+        };
+
+        currentStrokeRef = push(
+            ref(db, `rooms/${room}/sharedDrawing`)
+        );
+
+        lastDrawingSync = 0;
+
+        drawingCanvas.setPointerCapture(event.pointerId);
+
+        set(currentStrokeRef, currentStroke);
+    });
+
+    drawingCanvas.addEventListener("pointermove", event => {
+        if (!currentStroke || !currentStrokeRef) return;
+
+        event.preventDefault();
+
+        const rect = drawingCanvas.getBoundingClientRect();
+
+        currentStroke.points.push({
+            x: Math.max(0, Math.min(1,
+                (event.clientX - rect.left) / rect.width
+            )),
+            y: Math.max(0, Math.min(1,
+                (event.clientY - rect.top) / rect.height
+            ))
+        });
+
+        const now = Date.now();
+
+        if (now - lastDrawingSync >= 100) {
+            lastDrawingSync = now;
+            set(currentStrokeRef, currentStroke);
+        }
+
+        renderSharedDrawing();
+    });
+
+    async function finishDrawing() {
+        if (!currentStroke || !currentStrokeRef) return;
+
+        const finalRef = currentStrokeRef;
+        const finalStroke = currentStroke;
+
+        currentStroke = null;
+        currentStrokeRef = null;
+
+        try {
+            await set(finalRef, finalStroke);
+        } catch (error) {
+            $("drawingStatus").textContent =
+                "Could not save drawing: " + error.message;
+        }
+    }
+
+    drawingCanvas.addEventListener("pointerup", finishDrawing);
+    drawingCanvas.addEventListener("pointercancel", finishDrawing);
+
+    $("drawEraser").onclick = () => {
+        const active =
+            $("drawEraser").dataset.active !== "true";
+
+        $("drawEraser").dataset.active = active ? "true" : "false";
+
+        $("drawEraser").textContent =
+            active ? "Eraser ON" : "Eraser";
+
+        $("drawingStatus").textContent =
+            active ? "Eraser selected." : "Drawing mode selected.";
+    };
+
+    $("drawColor").oninput = () => {
+        $("drawEraser").dataset.active = "false";
+        $("drawEraser").textContent = "Eraser";
+    };
+
+    $("drawClear").onclick = async () => {
+        if (!room || !user) return;
+
+        if (!confirm("Clear the shared drawing for both phones?")) {
+            return;
+        }
+
+        try {
+            await remove(drawingRef);
+            $("drawingStatus").textContent =
+                "Canvas cleared for both of you 💗";
+        } catch (error) {
+            $("drawingStatus").textContent =
+                "Could not clear canvas: " + error.message;
+        }
+    };
+}
 
 /* =========================
    COUPLE BUZZ
