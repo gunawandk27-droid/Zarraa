@@ -57,8 +57,8 @@ button.alt{background:#fff;color:#8b4d9a;border:1px solid #e8cbe8;box-shadow:non
 
 <section class="card">
 <h2>🕒 Location history (24 hours)</h2>
-<p class="muted">Shows location points recorded while location sharing is enabled. Route lines connect the saved points.</p>
-<div class="history-meta">History older than 24 hours is hidden. Older data is deleted when the app is active and saves a new location.</div>
+<p class="muted">Location and route history are saved at a target interval of 10 seconds while sharing is active and this app is running.</p>
+<div class="history-meta">History older than 24 hours is hidden. Older data is deleted when the app is active and saves a new location. Only the 2 newest history entries are shown here.</div>
 <div id="historyList" class="muted">No travel history yet.</div>
 </section>
 
@@ -85,7 +85,9 @@ const firebaseConfig={
 };
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),$=id=>document.getElementById(id);
-let user=null,room=null,nickname="",watchId=null,map=null,markers={},offs=[],routeLines={};
+let user=null,room=null,nickname="",watchId=null,historyTimer=null,map=null,markers={},offs=[],routeLines={};
+let latestPosition=null,lastSavedAt=0,savingLocation=false;
+const LOCATION_INTERVAL_MS=10000;
 const HISTORY_MS=24*60*60*1000;
 const cleanup=()=>{offs.forEach(f=>f());offs=[]};
 const say=t=>{$("loginMsg").textContent=t};
@@ -95,21 +97,36 @@ async function activity(text){
  if(room&&user)await push(ref(db,`rooms/${room}/activities`),{text,by:user.uid,at:Date.now()});
 }
 
-/* Save the current point and prune this user's points older than 24 hours. */
+/* Save one latest GPS fix to live location and history. */
 async function recordLocation(lat,lng){
- if(!room||!user)return;
+ if(!room||!user||savingLocation)return;
+ savingLocation=true;
  const now=Date.now();
  const point={lat,lng,name:nickname,at:now};
- await set(ref(db,`rooms/${room}/locations/${user.uid}`),{...point,updatedAt:now});
- await push(ref(db,`rooms/${room}/history/${user.uid}`),point);
- const historyRef=ref(db,`rooms/${room}/history/${user.uid}`);
- const old=await get(historyRef);
- const deletions=[];
- old.forEach(item=>{
-  const at=item.val()?.at;
-  if(!Number.isFinite(at)||at<now-HISTORY_MS)deletions.push(remove(item.ref));
- });
- if(deletions.length)await Promise.all(deletions);
+ try{
+  await set(ref(db,`rooms/${room}/locations/${user.uid}`),{...point,updatedAt:now});
+  await push(ref(db,`rooms/${room}/history/${user.uid}`),point);
+  const historyRef=ref(db,`rooms/${room}/history/${user.uid}`);
+  const old=await get(historyRef);
+  const deletions=[];
+  old.forEach(item=>{
+   const at=item.val()?.at;
+   if(!Number.isFinite(at)||at<now-HISTORY_MS)deletions.push(remove(item.ref));
+  });
+  if(deletions.length)await Promise.all(deletions);
+  lastSavedAt=now;
+ }finally{
+  savingLocation=false;
+ }
+}
+
+async function saveLatestPosition(){
+ if(!latestPosition||!room||!user||savingLocation)return;
+ await recordLocation(latestPosition.lat,latestPosition.lng);
+}
+
+function stopLocationTimer(){
+ if(historyTimer!==null){clearInterval(historyTimer);historyTimer=null;}
 }
 
 function ensureMap(){
@@ -172,12 +189,10 @@ function setup(){
   if(!newestFirst.length){
    list.textContent="No location history in the last 24 hours.";
   }else{
-   const visiblePoints=newestFirst.slice(0,2);
-   visiblePoints.forEach(p=>{
+   newestFirst.slice(0,2).forEach(p=>{
     const d=document.createElement("div");
     d.className="history-entry";
-    const time=new Date(p.at).toLocaleString();
-    d.textContent="📍 "+(p.name||"Partner")+" — "+time;
+    d.textContent="📍 "+(p.name||"Partner")+" — "+new Date(p.at).toLocaleString();
     list.append(d);
    });
   }
@@ -263,6 +278,9 @@ $("copyBtn").onclick=async()=>{
 
 function stop(){
  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
+ stopLocationTimer();
+ latestPosition=null;
+ lastSavedAt=0;
  $("locStatus").textContent="Location sharing has been stopped on this phone.";
  if(room&&user)remove(ref(db,`rooms/${room}/locations/${user.uid}`)).catch(()=>{});
 }
@@ -271,22 +289,31 @@ $("stopLoc").onclick=stop;
 $("startLoc").onclick=()=>{
  if(!navigator.geolocation){$("locStatus").textContent="This device does not support location services.";return;}
  if(!room)return;
+ if(watchId!==null)return;
  $("locStatus").textContent="Requesting Android location permission…";
  navigator.geolocation.getCurrentPosition(async p=>{
   try{
-   await recordLocation(p.coords.latitude,p.coords.longitude);
-   $("locStatus").textContent="Your location is being shared. Tap Stop sharing anytime.";
+   latestPosition={lat:p.coords.latitude,lng:p.coords.longitude};
+   await recordLocation(latestPosition.lat,latestPosition.lng);
+   $("locStatus").textContent="Sharing location. Updates and route history are targeted every 10 seconds while the app is running.";
    if("Notification"in window&&Notification.permission==="default")Notification.requestPermission();
-   await activity(nickname+" started sharing their location.");
-   if(watchId===null){
-    watchId=navigator.geolocation.watchPosition(p=>{
-     recordLocation(p.coords.latitude,p.coords.longitude).catch(e=>{
-      $("locStatus").textContent="Could not save location history: "+e.message;
-     });
-    },e=>$("locStatus").textContent="Could not update location: "+e.message,{
-     enableHighAccuracy:true,maximumAge:10000,timeout:20000
+
+   watchId=navigator.geolocation.watchPosition(p=>{
+    latestPosition={lat:p.coords.latitude,lng:p.coords.longitude};
+   },e=>{
+    $("locStatus").textContent="Could not update GPS position: "+e.message;
+   },{
+    enableHighAccuracy:true,maximumAge:0,timeout:20000
+   });
+
+   stopLocationTimer();
+   historyTimer=setInterval(()=>{
+    saveLatestPosition().catch(e=>{
+     $("locStatus").textContent="Could not save location history: "+e.message;
     });
-   }
+   },LOCATION_INTERVAL_MS);
+
+   await activity(nickname+" started sharing their location.");
   }catch(e){$("locStatus").textContent="Could not save location: "+e.message;}
  },e=>$("locStatus").textContent="Location permission failed: "+e.message,{
   enableHighAccuracy:true,timeout:20000,maximumAge:0
