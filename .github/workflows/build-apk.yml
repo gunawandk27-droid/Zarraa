@@ -1,50 +1,64 @@
 name: Build Together APK
 
 on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+workflow_dispatch:
+push:
+branches:
+- main
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+build:
+runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+steps:
+  - name: Checkout
+    uses: actions/checkout@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
+  - name: Setup Node
+    uses: actions/setup-node@v4
+    with:
+      node-version: 22
 
-      - name: Setup Java
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
+  - name: Setup Java
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: 21
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+  - name: Setup Android SDK
+    uses: android-actions/setup-android@v4
 
-      - name: Install dependencies
-        run: npm install
+  - name: Check project files
+    run: |
+      ls -la
+      test -f package.json
+      test -f index.html
 
-      - name: Build web
-        run: npm run build
+  - name: Install dependencies
+    run: npm install
 
-      - name: Create Android project
-        run: npx cap add android
+  - name: Build web
+    run: |
+      npm run build
+      test -f www/index.html
 
-      - name: Sync Android
-        run: npx cap sync android
+  - name: Create Android project
+    run: |
+      if [ ! -d android ]; then
+        npx cap add android
+      fi
 
-      - name: Build APK
-        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+  - name: Sync Android
+    run: npx cap sync android
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Together-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+  - name: Build APK
+    run: |
+      cd android
+      chmod +x gradlew
+      ./gradlew --no-daemon assembleDebug --stacktrace
+
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: Together-APK
+      path: android/app/build/outputs/apk/debug/app-debug.apk
