@@ -86,7 +86,7 @@ const firebaseConfig={
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),$=id=>document.getElementById(id);
 let user=null,room=null,nickname="",watchId=null,historyTimer=null,map=null,markers={},offs=[],routeLines={};
-let latestPosition=null,lastSavedAt=0,savingLocation=false;
+let latestPosition=null,lastSavedAt=0,savingLocation=false,nativeTracking=false;
 const LOCATION_INTERVAL_MS=10000;
 const HISTORY_MS=24*60*60*1000;
 const cleanup=()=>{offs.forEach(f=>f());offs=[]};
@@ -276,48 +276,39 @@ $("copyBtn").onclick=async()=>{
  catch{$("copyBtn").textContent="Long-press the code to copy it";}
 };
 
-function stop(){
+async function stop(){
  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
- stopLocationTimer();
- latestPosition=null;
- lastSavedAt=0;
+ stopLocationTimer();latestPosition=null;lastSavedAt=0;
+ const plugin=window.Capacitor?.Plugins?.TogetherLocation;
+ if(nativeTracking&&plugin){try{await plugin.stop();}catch(e){console.warn("Could not stop native service",e);}}
+ nativeTracking=false;
  $("locStatus").textContent="Location sharing has been stopped on this phone.";
  if(room&&user)remove(ref(db,`rooms/${room}/locations/${user.uid}`)).catch(()=>{});
 }
 $("stopLoc").onclick=stop;
 
-$("startLoc").onclick=()=>{
+$("startLoc").onclick=async()=>{
  if(!navigator.geolocation){$("locStatus").textContent="This device does not support location services.";return;}
- if(!room)return;
- if(watchId!==null)return;
- $("locStatus").textContent="Requesting Android location permission…";
+ if(!room||!user)return;
+ const plugin=window.Capacitor?.Plugins?.TogetherLocation;
+ if(!plugin){$("locStatus").textContent="Background location service is available in the installed Android app build.";return;}
+ if(nativeTracking)return;
+ $("locStatus").textContent="Checking location permission…";
  navigator.geolocation.getCurrentPosition(async p=>{
   try{
-   latestPosition={lat:p.coords.latitude,lng:p.coords.longitude};
-   await recordLocation(latestPosition.lat,latestPosition.lng);
-   $("locStatus").textContent="Sharing location. Updates and route history are targeted every 10 seconds while the app is running.";
-   if("Notification"in window&&Notification.permission==="default")Notification.requestPermission();
-
-   watchId=navigator.geolocation.watchPosition(p=>{
-    latestPosition={lat:p.coords.latitude,lng:p.coords.longitude};
-   },e=>{
-    $("locStatus").textContent="Could not update GPS position: "+e.message;
-   },{
-    enableHighAccuracy:true,maximumAge:0,timeout:20000
-   });
-
-   stopLocationTimer();
-   historyTimer=setInterval(()=>{
-    saveLatestPosition().catch(e=>{
-     $("locStatus").textContent="Could not save location history: "+e.message;
-    });
-   },LOCATION_INTERVAL_MS);
-
+   const current=auth.currentUser;
+   if(!current)throw new Error("Your account is not signed in.");
+   const refreshToken=current.refreshToken;
+   if(!refreshToken)throw new Error("Could not obtain Firebase session token.");
+   await plugin.start({apiKey:firebaseConfig.apiKey,databaseURL:firebaseConfig.databaseURL,
+    room:room,uid:user.uid,nickname:nickname,idToken:await current.getIdToken(true),
+    refreshToken:refreshToken,intervalMs:10000});
+   nativeTracking=true;
+   $("locStatus").textContent="Background location sharing is active. Target update: every 10 seconds. A permanent Android notification will remain visible.";
    await activity(nickname+" started sharing their location.");
-  }catch(e){$("locStatus").textContent="Could not save location: "+e.message;}
- },e=>$("locStatus").textContent="Location permission failed: "+e.message,{
-  enableHighAccuracy:true,timeout:20000,maximumAge:0
- });
+  }catch(e){$("locStatus").textContent="Could not start background location: "+(e.message||e);}
+ },e=>$("locStatus").textContent="Location permission failed: "+e.message,
+ {enableHighAccuracy:true,timeout:20000,maximumAge:0});
 };
 
 $("leaveBtn").onclick=()=>{
