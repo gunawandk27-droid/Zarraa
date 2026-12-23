@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -35,7 +35,7 @@ button.alt{background:#fff;color:#8b4d9a;border:1px solid #e8cbe8;box-shadow:non
 <p class="muted" style="text-align:center">Connect two accounts with a couple code. Location is shared only when the phone owner turns it on.</p>
 <label class="muted">Your nickname</label><input id="nickname" maxlength="24" placeholder="Example: Love">
 <button id="createBtn">Create couple code</button>
-<div style="text-align:center;color:#a18ca4;font-size:13px;margin:8px">— atau —</div>
+<div style="text-align:center;color:#a18ca4;font-size:13px;margin:8px">— or —</div>
 <label class="muted">Enter your partner's code</label><input id="pairCode" maxlength="8" placeholder="8 characters" autocapitalize="characters">
 <button class="alt" id="joinBtn">Join your partner</button><div id="loginMsg" class="muted" role="status"></div>
 </section>
@@ -140,7 +140,7 @@ function setup(){
   const locs=s.val()||{};
   Object.entries(locs).forEach(([id,l])=>{
    if(!l||!Number.isFinite(l.lat)||!Number.isFinite(l.lng))return;
-   const label=(l.name||"Partner")+(id===user.uid?" (kamu)":"");
+   const label=(l.name||"Partner")+(id===user.uid?" (you)":"");
    if(markers[id])markers[id].setLatLng([l.lat,l.lng]).setPopupContent(label);
    else markers[id]=L.marker([l.lat,l.lng]).addTo(map).bindPopup(label);
   });
@@ -166,7 +166,7 @@ function setup(){
   if(!points.length)list.textContent="No location history in the last 24 hours.";
   else points.slice().reverse().forEach(p=>{
    const d=document.createElement("div");d.className="activity";
-   d.textContent="📍 "+(p.name||"Partner")+" — "+new Date(p.at).toLocaleString("id-ID");
+   d.textContent="📍 "+(p.name||"Partner")+" — "+new Date(p.at).toLocaleString();
    list.append(d);
   });
   Object.keys(routeLines).forEach(uid=>{map.removeLayer(routeLines[uid]);delete routeLines[uid];});
@@ -193,89 +193,72 @@ function setup(){
  setTimeout(()=>first=false,1200);
 }
 
-
 async function create(){
  nickname=($("nickname").value.trim()||"Together user").slice(0,24);
-
- if(!user){
-  say("Connecting your account… please try again.");
-  return;
- }
-
+ if(!user){say("Connecting your account… please try again.");return;}
+ $("createBtn").disabled=true;
+ say("Creating your couple space…");
  try{
-  const c=codegen();
-  const now=Date.now();
-
-  // Create the room and add its owner in one operation.
-  await set(ref(db,`rooms/${c}`),{
-   members:{
-    [user.uid]:{
-     name:nickname,
-     joinedAt:now
-    }
+  let c,created=false;
+  for(let attempt=0;attempt<8&&!created;attempt++){
+   c=codegen();
+   const roomRef=ref(db,`rooms/${c}`);
+   const roomSnapshot=await get(roomRef);
+   if(roomSnapshot.exists())continue;
+   const now=Date.now();
+   await set(roomRef,{members:{[user.uid]:{name:nickname,joinedAt:now}}});
+   try{
+    await set(ref(db,`invites/${c}`),{room:c,createdAt:now});
+    created=true;
+   }catch(e){
+    await remove(roomRef);
+    throw e;
    }
-  });
-
-  try{
-   await set(ref(db,`invites/${c}`),{
-    room:c,
-    createdAt:now
-   });
-  }catch(e){
-   await remove(ref(db,`rooms/${c}`));
-   throw e;
   }
-
+  if(!created)throw new Error("Could not reserve a unique code. Please try again.");
   room=c;
   localStorage.setItem("together_room",room);
   localStorage.setItem("together_name",nickname);
-
   await activity(nickname+" created a Together space.");
   dashboard();
-
  }catch(e){
-  say("Could not create code: "+e.message);
+  say("Could not create code: "+(e.code||e.message));
+ }finally{
+  $("createBtn").disabled=false;
  }
 }
 
 async function join(){
  nickname=($("nickname").value.trim()||"Together user").slice(0,24);
  const c=$("pairCode").value.trim().toUpperCase();
-
- if(!/^[A-HJ-NP-Z2-9]{8}$/.test(c)){
-  say("Please enter a valid 8-character code.");
-  return;
- }
-
- if(!user){
-  say("Connecting your account… please try again.");
-  return;
- }
-
+ if(!/^[A-HJ-NP-Z2-9]{8}$/.test(c)){say("Please enter a valid 8-character code.");return;}
+ if(!user){say("Connecting your account… please try again.");return;}
+ $("joinBtn").disabled=true;
+ say("Checking couple code…");
  try{
   const invite=await get(ref(db,`invites/${c}`));
-
-  if(!invite.exists()||invite.val().room!==c){
-   say("Code not found. Please check it.");
-   return;
-  }
-
-  await set(ref(db,`rooms/${c}/members/${user.uid}`),{
-   name:nickname,
-   joinedAt:Date.now()
-  });
-
+  if(!invite.exists()||invite.val().room!==c){say("Code not found. Please check it.");return;}
+  await set(ref(db,`rooms/${c}/members/${user.uid}`),{name:nickname,joinedAt:Date.now()});
   room=c;
   localStorage.setItem("together_room",room);
   localStorage.setItem("together_name",nickname);
-
   await activity(nickname+" joined the Together space.");
   dashboard();
-
  }catch(e){
-  say("Could not join: "+e.message);
+  say("Could not join: "+(e.code||e.message));
+ }finally{
+  $("joinBtn").disabled=false;
  }
 }
+
+/* Important: connect the login buttons to their functions. */
+$("createBtn").addEventListener("click",create);
+$("joinBtn").addEventListener("click",join);
+
+$("copyBtn").onclick=async()=>{
+ try{await navigator.clipboard.writeText(room);$("copyBtn").textContent="Code copied 💗";}
+ catch{$("copyBtn").textContent="Long-press the code to copy it";}
+};
 
 function stop(){
  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
@@ -291,7 +274,7 @@ $("startLoc").onclick=()=>{
  navigator.geolocation.getCurrentPosition(async p=>{
   try{
    await recordLocation(p.coords.latitude,p.coords.longitude);
-   $("locStatus").textContent="Lokasi sedang dibagikan. Tekan Stop sharing kapan saja.";
+   $("locStatus").textContent="Your location is being shared. Tap Stop sharing anytime.";
    if("Notification"in window&&Notification.permission==="default")Notification.requestPermission();
    await activity(nickname+" started sharing their location.");
    if(watchId===null){
@@ -310,35 +293,27 @@ $("startLoc").onclick=()=>{
 };
 
 $("leaveBtn").onclick=()=>{
- if(!confirm("Leave dari ruang di HP ini?"))return;
+ if(!confirm("Leave this space on this phone?"))return;
  stop();localStorage.removeItem("together_room");localStorage.removeItem("together_name");
  room=null;cleanup();$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");
 };
 
-
 onAuthStateChanged(auth,async u=>{
- if(!u){
-  say("Connecting to Together...");
-  return;
- }
-
+ if(!u){say("Connecting to Together…");return;}
  user=u;
  say("Account connected. You can create a code.");
-
  try{
   const saved=localStorage.getItem("together_room");
   const n=localStorage.getItem("together_name");
-
   if(saved&&(await get(ref(db,`rooms/${saved}/members/${user.uid}`))).exists()){
-   room=saved;
-   nickname=n||"Together user";
-   dashboard();
+   room=saved;nickname=n||"Together user";dashboard();
   }
- }catch(e){
-  say("Firebase error: "+e.message);
- }
+ }catch(e){say("Firebase error: "+(e.code||e.message));}
 });
 
 signInAnonymously(auth).catch(e=>{
- say("Firebase sign-in failed: "+e.message);
+ say("Firebase sign-in failed: "+(e.code||e.message));
 });
+</script>
+</body>
+</html>
