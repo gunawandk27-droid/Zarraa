@@ -26,8 +26,6 @@ button.alt{background:#fff;color:#8b4d9a;border:1px solid #e8cbe8;box-shadow:non
 .foot{text-align:center;padding:18px 0}.history-meta{font-size:12px;color:#9a849f;margin:8px 0}
 .history-entry{padding:10px 0;border-bottom:1px solid #f3e4f0;font-size:13px;line-height:1.45}
 .history-entry:last-child{border-bottom:0}
-#historyToggle{margin-top:12px}
-#historyToggle[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -62,7 +60,6 @@ button.alt{background:#fff;color:#8b4d9a;border:1px solid #e8cbe8;box-shadow:non
 <p class="muted">Shows location points recorded while location sharing is enabled. Route lines connect the saved points.</p>
 <div class="history-meta">History older than 24 hours is hidden. Older data is deleted when the app is active and saves a new location.</div>
 <div id="historyList" class="muted">No travel history yet.</div>
-<button id="historyToggle" class="alt" type="button" hidden>View All History</button>
 </section>
 
 <section class="card"><h2>💌 Couple activity</h2><div id="activities" class="muted">No activity yet.</div></section>
@@ -88,7 +85,7 @@ const firebaseConfig={
 };
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),$=id=>document.getElementById(id);
-let user=null,room=null,nickname="",watchId=null,map=null,markers={},offs=[],routeLines={},historyExpanded=false;
+let user=null,room=null,nickname="",watchId=null,map=null,markers={},offs=[],routeLines={};
 const HISTORY_MS=24*60*60*1000;
 const cleanup=()=>{offs.forEach(f=>f());offs=[]};
 const say=t=>{$("loginMsg").textContent=t};
@@ -174,9 +171,8 @@ function setup(){
 
   if(!newestFirst.length){
    list.textContent="No location history in the last 24 hours.";
-   $("historyToggle").hidden=true;
   }else{
-   const visiblePoints=historyExpanded?newestFirst:newestFirst.slice(0,3);
+   const visiblePoints=newestFirst.slice(0,2);
    visiblePoints.forEach(p=>{
     const d=document.createElement("div");
     d.className="history-entry";
@@ -184,8 +180,6 @@ function setup(){
     d.textContent="📍 "+(p.name||"Partner")+" — "+time;
     list.append(d);
    });
-   $("historyToggle").hidden=newestFirst.length<=3;
-   $("historyToggle").textContent=historyExpanded?"Show Less":`View All History (${newestFirst.length})`;
   }
 
   Object.keys(routeLines).forEach(uid=>{map.removeLayer(routeLines[uid]);delete routeLines[uid];});
@@ -261,32 +255,6 @@ async function join(){
 
 $("createBtn").addEventListener("click",create);
 $("joinBtn").addEventListener("click",join);
-
-$("historyToggle").onclick=()=>{
- historyExpanded=!historyExpanded;
- const historyRef=ref(db,`rooms/${room}/history`);
- get(historyRef).then(s=>{
-  const all=s.val()||{},cutoff=Date.now()-HISTORY_MS;
-  let count=0;
-  Object.values(all).forEach(entries=>Object.values(entries||{}).forEach(p=>{
-   if(p&&Number.isFinite(p.at)&&p.at>=cutoff&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))count++;
-  }));
-  $("historyToggle").textContent=historyExpanded?"Show Less":`View All History (${count})`;
-  // Re-render the history from the current database snapshot.
-  const points=[];
-  Object.entries(all).forEach(([uid,entries])=>Object.values(entries||{}).forEach(p=>{
-   if(p&&Number.isFinite(p.at)&&p.at>=cutoff&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))points.push({...p,uid});
-  }));
-  points.sort((a,b)=>a.at-b.at);
-  const newest=points.reverse();
-  $("historyList").innerHTML="";
-  (historyExpanded?newest:newest.slice(0,3)).forEach(p=>{
-   const d=document.createElement("div");d.className="history-entry";
-   d.textContent="📍 "+(p.name||"Partner")+" — "+new Date(p.at).toLocaleString();
-   $("historyList").append(d);
-  });
- }).catch(e=>{$("locStatus").textContent="Could not load history: "+e.message;});
-};
 
 $("copyBtn").onclick=async()=>{
  try{await navigator.clipboard.writeText(room);$("copyBtn").textContent="Code copied 💗";}
