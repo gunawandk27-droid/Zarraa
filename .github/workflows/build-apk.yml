@@ -85,7 +85,7 @@ jobs:
           ]
 
           for service in services:
-              if service.splitlines()[0].strip() not in s:
+              if ("TogetherLocationService" in service and "TogetherLocationService" not in s) or ("TogetherBuzzService" in service and "TogetherBuzzService" not in s):
                   s = s.replace('</application>', service + '\n    </application>')
 
           manifest.write_text(s)
