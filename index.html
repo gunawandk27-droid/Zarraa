@@ -691,4 +691,62 @@ $("leaveBtn").onclick=()=>{
  cleanup();
 
  $("dashboard").classList.add("hidden");
+   if(map){
+    map.remove();
+    map=null;
+    markers={};
+    routeLines={};
+  }
+
+  $("login").classList.remove("hidden");
+  $("nickname").value=nickname;
+  $("pairCode").value="";
+  $("loginMsg").textContent="You have left the couple space.";
+};
+
+async function init(){
+  try{
+    await signInAnonymously(auth);
+  }catch(e){
+    say("Firebase connection failed: "+(e.code||e.message));
+  }
+}
+
+onAuthStateChanged(auth,async currentUser=>{
+  user=currentUser;
+
+  if(!user)return;
+
+  const savedRoom=localStorage.getItem("together_room");
+  const savedName=localStorage.getItem("together_name");
+
+  if(savedName){
+    nickname=savedName;
+    $("nickname").value=savedName;
+  }
+
+  if(savedRoom){
+    try{
+      const member=await get(
+        ref(db,`rooms/${savedRoom}/members/${user.uid}`)
+      );
+
+      if(member.exists()){
+        room=savedRoom;
+        nickname=member.val().name||nickname;
+        dashboard();
+        return;
+      }
+    }catch(e){
+      console.warn("Could not restore couple space:",e);
+    }
+  }
+
+  say("Account connected. You can create a code.");
+});
+
+init();
+</script>
+</body>
+</html>
  
