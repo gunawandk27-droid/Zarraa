@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "114136196092",
+    "firebase_url": "https://together-90cb3-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "together-90cb3",
+    "storage_bucket": "together-90cb3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:114136196092:android:571b47ed8e064d6bf48879",
+        "android_client_info": {
+          "package_name": "com.together.couple"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACILAhbb0oe7Dfm_iYcRNWq_qxP4b_PIg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
