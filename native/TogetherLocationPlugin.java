@@ -212,6 +212,75 @@ public class TogetherLocationPlugin extends Plugin {
             call.reject("Could not stop Buzz: " + e.getMessage());
         }
     }
+    
+    // =========================
+    // BATTERY SHARING
+    // =========================
+
+    @PluginMethod
+    public void startBattery(PluginCall call) {
+        String[] required = {
+            "apiKey", "databaseURL", "room", "uid",
+            "idToken", "refreshToken"
+        };
+
+        for (String key : required) {
+            if (call.getString(key) == null ||
+                call.getString(key).isEmpty()) {
+                call.reject("Missing battery setting: " + key);
+                return;
+            }
+        }
+
+        Intent intent = new Intent(
+            getContext(), TogetherBatteryService.class
+        );
+
+        intent.setAction(TogetherBatteryService.ACTION_START);
+
+        for (String key : required) {
+            intent.putExtra(key, call.getString(key));
+        }
+
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                getContext().startForegroundService(intent);
+            } else {
+                getContext().startService(intent);
+            }
+
+            JSObject result = new JSObject();
+            result.put("started", true);
+            call.resolve(result);
+
+        } catch (Exception e) {
+            call.reject(
+                "Could not start Battery Sharing: " + e.getMessage()
+            );
+        }
+    }
+
+    @PluginMethod
+    public void stopBattery(PluginCall call) {
+        Intent intent = new Intent(
+            getContext(), TogetherBatteryService.class
+        );
+
+        intent.setAction(TogetherBatteryService.ACTION_STOP);
+
+        try {
+            getContext().startService(intent);
+
+            JSObject result = new JSObject();
+            result.put("stopped", true);
+            call.resolve(result);
+
+        } catch (Exception e) {
+            call.reject(
+                "Could not stop Battery Sharing: " + e.getMessage()
+            );
+        }
+    }
 
     // Direct vibration test - Android 10+
     @PluginMethod
