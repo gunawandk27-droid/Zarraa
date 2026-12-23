@@ -1,4 +1,5 @@
 name: Build Together APK
+
 'on':
   workflow_dispatch:
   push:
@@ -11,30 +12,38 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
+
       - name: Install dependencies
         run: npm install
+
       - name: Build web
         run: npm run build
+
       - name: Create Android project
         run: npx cap add android
-      - name: Add native background location service
+
+      - name: Add and register native background location plugin
         run: |
           mkdir -p android/app/src/main/java/com/together/couple
           cp native/TogetherLocationPlugin.java android/app/src/main/java/com/together/couple/
           cp native/TogetherLocationService.java android/app/src/main/java/com/together/couple/
           python3 - <<'PY'
           from pathlib import Path
+
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           s = manifest.read_text()
           permissions = [
@@ -48,32 +57,44 @@ jobs:
           for permission in permissions:
               if permission not in s:
                   s = s.replace('<application', permission + '\n    <application', 1)
-          service = ('        <service android:name="com.together.couple.TogetherLocationService" '
-                     'android:enabled="true" android:exported="false" '
-                     'android:foregroundServiceType="location" android:stopWithTask="false" />')
+
+          service = (
+              '        <service android:name="com.together.couple.TogetherLocationService" '
+              'android:enabled="true" android:exported="false" '
+              'android:foregroundServiceType="location" android:stopWithTask="false" />'
+          )
           if 'TogetherLocationService' not in s:
               s = s.replace('</application>', service + '\n    </application>')
           manifest.write_text(s)
+
+          # Capacitor's generated MainActivity is normally an empty BridgeActivity.
+          # Replace it with an explicit registration so the native plugin is available
+          # to JavaScript as TogetherLocation.
           candidates = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
           if not candidates:
               raise SystemExit("MainActivity.java not found")
           main = candidates[0]
-          source = main.read_text()
-          if "TogetherLocationPlugin" not in source:
-              source = source.replace(
-                  "import com.getcapacitor.BridgeActivity;",
-                  "import com.getcapacitor.BridgeActivity;\nimport com.together.couple.TogetherLocationPlugin;"
-              )
-              source = source.replace(
-                  "super.onCreate(savedInstanceState);",
-                  "registerPlugin(TogetherLocationPlugin.class);\n        super.onCreate(savedInstanceState);"
-              )
-          main.write_text(source)
+          main.write_text('''package com.together.couple;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(TogetherLocationPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          ''')
           PY
+
       - name: Sync Android
         run: npx cap sync android
+
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug --stacktrace
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
