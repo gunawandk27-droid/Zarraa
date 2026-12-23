@@ -95,6 +95,18 @@ const cleanup=()=>{offs.forEach(f=>f());offs=[]};
 const say=t=>{$("loginMsg").textContent=t};
 const codegen=()=>{let s="",c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";for(let i=0;i<8;i++)s+=c[Math.floor(Math.random()*c.length)];return s};
 
+async function syncNativeTracking(){
+ try{
+  const result=await TogetherLocation.isRunning();
+  nativeTracking=!!result.running;
+  $("locStatus").textContent=nativeTracking
+   ? "Background location sharing is active. Target update: every 10 seconds."
+   : "Location is not being shared.";
+ }catch(e){
+  console.warn("Could not check location service:",e);
+ }
+}
+
 async function activity(text){
  if(room&&user)await push(ref(db,`rooms/${room}/activities`),{text,by:user.uid,at:Date.now()});
 }
@@ -138,10 +150,23 @@ function ensureMap(){
 }
 
 function dashboard(){
- $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");
- $("roomCode").textContent=room;setup();
+ $("login").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+ $("roomCode").textContent=room;
+ setup();
+ syncNativeTracking();
  setTimeout(()=>{if(map)map.invalidateSize()},250);
 }
+
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden&&room)syncNativeTracking();
+});
+window.addEventListener("focus",()=>{
+ if(room)syncNativeTracking();
+});
+window.addEventListener("pageshow",()=>{
+ if(room)syncNativeTracking();
+});
 
 function setup(){
  cleanup();
@@ -183,11 +208,9 @@ function setup(){
    });
   });
   points.sort((a,b)=>a.at-b.at);
-
   const list=$("historyList");
   list.innerHTML="";
   const newestFirst=points.slice().reverse();
-
   if(!newestFirst.length){
    list.textContent="No location history in the last 24 hours.";
   }else{
@@ -198,7 +221,6 @@ function setup(){
     list.append(d);
    });
   }
-
   Object.keys(routeLines).forEach(uid=>{map.removeLayer(routeLines[uid]);delete routeLines[uid];});
   const byUser={};
   points.forEach(p=>(byUser[p.uid]??=[]).push(p));
@@ -281,8 +303,7 @@ $("copyBtn").onclick=async()=>{
 async function stop(){
  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
  stopLocationTimer();latestPosition=null;lastSavedAt=0;
- const plugin=TogetherLocation;
- if(nativeTracking&&plugin){try{await plugin.stop();}catch(e){console.warn("Could not stop native service",e);}}
+ try{await TogetherLocation.stop();}catch(e){console.warn("Could not stop native service",e);}
  nativeTracking=false;
  $("locStatus").textContent="Location sharing has been stopped on this phone.";
  if(room&&user)remove(ref(db,`rooms/${room}/locations/${user.uid}`)).catch(()=>{});
@@ -292,9 +313,10 @@ $("stopLoc").onclick=stop;
 $("startLoc").onclick=async()=>{
  if(!navigator.geolocation){$("locStatus").textContent="This device does not support location services.";return;}
  if(!room||!user)return;
- const plugin=TogetherLocation;
- if(!plugin){$("locStatus").textContent="Background location service is available in the installed Android app build.";return;}
- if(nativeTracking)return;
+ try{
+  const state=await TogetherLocation.isRunning();
+  if(state.running){nativeTracking=true;$("locStatus").textContent="Background location sharing is already active.";return;}
+ }catch(e){console.warn("Could not check native service:",e);}
  $("locStatus").textContent="Checking location permission…";
  navigator.geolocation.getCurrentPosition(async p=>{
   try{
@@ -302,11 +324,11 @@ $("startLoc").onclick=async()=>{
    if(!current)throw new Error("Your account is not signed in.");
    const refreshToken=current.refreshToken;
    if(!refreshToken)throw new Error("Could not obtain Firebase session token.");
-   await plugin.start({apiKey:firebaseConfig.apiKey,databaseURL:firebaseConfig.databaseURL,
+   await TogetherLocation.start({apiKey:firebaseConfig.apiKey,databaseURL:firebaseConfig.databaseURL,
     room:room,uid:user.uid,nickname:nickname,idToken:await current.getIdToken(true),
     refreshToken:refreshToken,intervalMs:10000});
    nativeTracking=true;
-   $("locStatus").textContent="Background location sharing is active. Target update: every 10 seconds. A permanent Android notification will remain visible.";
+   $("locStatus").textContent="Background location sharing is active. Target update: every 10 seconds.";
    await activity(nickname+" started sharing their location.");
   }catch(e){$("locStatus").textContent="Could not start background location: "+(e.message||e);}
  },e=>$("locStatus").textContent="Location permission failed: "+e.message,
