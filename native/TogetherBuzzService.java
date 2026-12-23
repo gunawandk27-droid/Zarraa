@@ -272,7 +272,9 @@ public class TogetherBuzzService extends Service {
                 continue;
             }
 
-            vibratePhone();
+            // Trigger direct vibration on the main thread.
+            handler.post(() -> vibratePhone());
+
             showBuzzNotification(fromName);
             deleteMessage(base, key);
         }
@@ -294,33 +296,36 @@ public class TogetherBuzzService extends Service {
         }
     }
 
+    // Direct vibration for Android 10 and newer.
     private void vibratePhone() {
-
         try {
             Vibrator vibrator;
 
             if (Build.VERSION.SDK_INT >= 31) {
-
                 VibratorManager manager =
                     (VibratorManager) getSystemService(
                         VIBRATOR_MANAGER_SERVICE
                     );
 
-                if (manager == null) return;
+                if (manager == null) {
+                    android.util.Log.e(
+                        "TogetherBuzz",
+                        "VibratorManager unavailable"
+                    );
+                    return;
+                }
 
                 vibrator = manager.getDefaultVibrator();
 
             } else {
-
                 vibrator = (Vibrator)
                     getSystemService(VIBRATOR_SERVICE);
             }
 
-            if (vibrator == null ||
-                !vibrator.hasVibrator()) {
+            if (vibrator == null || !vibrator.hasVibrator()) {
                 android.util.Log.e(
                     "TogetherBuzz",
-                    "Vibrator unavailable"
+                    "Device has no vibrator"
                 );
                 return;
             }
@@ -328,34 +333,26 @@ public class TogetherBuzzService extends Service {
             vibrator.cancel();
 
             if (Build.VERSION.SDK_INT >= 26) {
-
-                long[] timings = {0, 500, 200, 800};
-                int[] amplitudes = {0, 255, 0, 255};
-
-                VibrationEffect effect =
-                    VibrationEffect.createWaveform(
-                        timings, amplitudes, -1
-                    );
-
-                vibrator.vibrate(effect);
-
-            } else {
-
                 vibrator.vibrate(
-                    new long[]{0, 500, 200, 800}, -1
+                    VibrationEffect.createOneShot(
+                        1200,
+                        VibrationEffect.DEFAULT_AMPLITUDE
+                    )
                 );
+            } else {
+                vibrator.vibrate(1200);
             }
 
             android.util.Log.d(
                 "TogetherBuzz",
-                "Vibration command executed"
+                "Direct vibration requested"
             );
 
         } catch (Exception e) {
-
             android.util.Log.e(
                 "TogetherBuzz",
-                "Vibration failed", e
+                "Vibration error",
+                e
             );
         }
     }
@@ -497,7 +494,6 @@ public class TogetherBuzzService extends Service {
         StringBuilder result = new StringBuilder();
 
         if (in != null) {
-
             try (BufferedReader reader =
                 new BufferedReader(
                     new InputStreamReader(
