@@ -1,3 +1,4 @@
+
 name: Build Together APK
 
 'on':
@@ -43,6 +44,7 @@ jobs:
           cp native/TogetherLocationPlugin.java android/app/src/main/java/com/together/couple/
           cp native/TogetherLocationService.java android/app/src/main/java/com/together/couple/
           cp native/TogetherBuzzService.java android/app/src/main/java/com/together/couple/
+          cp native/TogetherBatteryService.java android/app/src/main/java/com/together/couple/
 
           python3 - <<'PY'
           from pathlib import Path
@@ -81,12 +83,25 @@ jobs:
                   <property
                       android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                       android:value="User-enabled partner Buzz notifications while the app is closed" />
+              </service>''',
+              '''        <service
+                  android:name="com.together.couple.TogetherBatteryService"
+                  android:enabled="true"
+                  android:exported="false"
+                  android:foregroundServiceType="specialUse"
+                  android:stopWithTask="false">
+                  <property
+                      android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                      android:value="User-enabled battery status sharing with partner" />
               </service>'''
           ]
 
           for service in services:
-              if ("TogetherLocationService" in service and "TogetherLocationService" not in s) or ("TogetherBuzzService" in service and "TogetherBuzzService" not in s):
-                  s = s.replace('</application>', service + '\n    </application>')
+              if 'Together' in service:
+                  import re
+                  match = re.search(r'android:name="com\.together\.couple\.(\w+)"', service)
+                  if match and match.group(1) not in s:
+                      s = s.replace('</application>', service + '\n    </application>', 1)
 
           manifest.write_text(s)
 
