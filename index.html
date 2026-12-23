@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#21132f">
+<title>Together ♡</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(150deg,#180e29,#352044,#552b62);
+ color:white;min-height:100vh;padding:22px;
+}
+.app{max-width:450px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:28px;font-weight:bold;color:#ff9bd5}
+.card{
+ background:#ffffff12;border:1px solid #ffffff25;
+ border-radius:22px;padding:20px;margin-top:20px;
+ box-shadow:0 10px 30px #0002;
+}
+h1{font-size:28px;margin-bottom:5px}
+.muted{color:#d7b9dc;font-size:14px}
+input{
+ width:100%;padding:15px;border-radius:12px;
+ border:1px solid #bb83c9;background:#241631;
+ color:white;margin:10px 0;font-size:16px;
+}
+button{
+ width:100%;padding:15px;border:0;border-radius:14px;
+ background:linear-gradient(90deg,#ff77c8,#a75bdf);
+ color:white;font-weight:bold;font-size:15px;margin-top:10px;
+}
+.secondary{background:#ffffff17;border:1px solid #ffffff40}
+.map{
+ height:210px;border-radius:18px;
+ background:linear-gradient(135deg,#533e68,#29203f);
+ display:flex;align-items:center;justify-content:center;
+ text-align:center;margin-top:15px;
+}
+.heart{font-size:55px;color:#ff91d2}
+.status{color:#91f2b5;font-size:13px}
+footer{text-align:center;color:#cbaed5;font-size:12px;margin:30px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="logo">Together ♡</div>
+<div>💕</div>
+</header>
+
+<div class="card">
+<p class="muted">OUR LITTLE WORLD</p>
+<h1>Always together.</h1>
+<p class="muted">Dekat meski berjauhan ❤️</p>
+<div class="map">
+<div>
+<div class="heart">♡</div>
+<b>Our private world</b>
+<p class="muted">Tempat dua hati terhubung</p>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h3>💗 Pasangan kamu</h3>
+<p class="muted">Hubungkan akun dengan kode pasangan.</p>
+<input id="code" maxlength="8" placeholder="Masukkan kode pasangan">
+<button onclick="join()">Gabung pasangan</button>
+<button class="secondary" onclick="createCode()">Buat kode pasangan</button>
+<p id="message" class="muted"></p>
+</div>
+
+<div class="card">
+<h3>📍 Lokasi saya</h3>
+<p class="muted">Berbagi lokasi hanya dengan persetujuan kamu.</p>
+<button onclick="getLocation()">Izinkan akses lokasi</button>
+<p id="location" class="muted">Lokasi belum diaktifkan.</p>
+</div>
+
+<div class="card">
+<h3>🔔 Notifikasi</h3>
+<p class="muted">Notifikasi pasangan akan tersedia setelah backend terhubung.</p>
+<button class="secondary" onclick="notifyMe()">Aktifkan izin notifikasi</button>
+</div>
+
+<footer>Together ♡ Made for two hearts</footer>
+</div>
+
+<script>
+function createCode(){
+ const code=Math.random().toString(36).substring(2,10).toUpperCase();
+ document.getElementById('message').innerText='Kode demo: '+code;
+}
+function join(){
+ const code=document.getElementById('code').value.trim();
+ document.getElementById('message').innerText=
+ code.length===8?'Kode diterima untuk demo. Backend belum terhubung.':'Masukkan kode 8 karakter.';
+}
+function getLocation(){
+ if(!navigator.geolocation){
+ document.getElementById('location').innerText='GPS tidak didukung.';
+ return;
+ }
+ navigator.geolocation.getCurrentPosition(pos=>{
+ document.getElementById('location').innerText=
+ 'Lokasi berhasil dibaca. Lat: '+pos.coords.latitude.toFixed(5)+
+ ', Long: '+pos.coords.longitude.toFixed(5);
+ },()=>document.getElementById('location').innerText='Izin lokasi ditolak atau GPS tidak tersedia.');
+}
+function notifyMe(){
+ if('Notification' in window){
+ Notification.requestPermission().then(p=>{
+ alert('Status izin notifikasi: '+p);
+ });
+ }
+}
+</script>
+</body>
+</html>
