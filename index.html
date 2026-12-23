@@ -70,6 +70,8 @@ button.alt{background:#fff;color:#8b4d9a;border:1px solid #e8cbe8;box-shadow:non
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { registerPlugin } from "https://esm.sh/@capacitor/core@7.4.3";
+const TogetherLocation = registerPlugin("TogetherLocation");
 import{getAuth,signInAnonymously,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getDatabase,ref,get,set,onValue,onChildAdded,push,remove}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
