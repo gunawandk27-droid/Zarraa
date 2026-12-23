@@ -375,6 +375,7 @@ window.addEventListener("pageshow",()=>{
 function setup(){
  cleanup();
  startSharedDrawing();
+ startBatteryListener();
 
  // Couple members and partner UID
  offs.push(onValue(ref(db,`rooms/${room}/members`),s=>{
@@ -947,6 +948,121 @@ function startSharedDrawing() {
         }
     };
 }
+
+
+/* =========================
+   BATTERY SHARING
+========================= */
+
+function startBatteryListener() {
+    if (!room || !user) return;
+
+    const batteryRef = ref(db, `rooms/${room}/battery`);
+
+    offs.push(onValue(batteryRef, snapshot => {
+        const data = snapshot.val() || {};
+
+        const myData = data[user.uid];
+
+        if (myData && myData.sharing !== false) {
+            $("myBattery").textContent =
+                (myData.level ?? "--") + "%";
+
+            $("myCharging").textContent =
+                myData.charging ? "⚡ Charging" : "Not charging";
+        } else {
+            $("myBattery").textContent = "--%";
+            $("myCharging").textContent = "Battery sharing disabled";
+        }
+
+        const partner = Object.entries(data).find(
+            ([uid, value]) =>
+                uid !== user.uid && value && value.sharing === true
+        );
+
+        if (partner) {
+            const battery = partner[1];
+
+            $("partnerBattery").textContent =
+                (battery.level ?? "--") + "%";
+
+            $("partnerCharging").textContent =
+                battery.charging ? "⚡ Charging" : "Not charging";
+
+            $("partnerBatteryUpdated").textContent =
+                "Updated: " +
+                new Date(battery.updatedAt).toLocaleTimeString();
+        } else {
+            $("partnerBattery").textContent = "--%";
+            $("partnerCharging").textContent =
+                "Partner battery sharing is disabled";
+            $("partnerBatteryUpdated").textContent =
+                "Waiting for partner...";
+        }
+    }));
+}
+
+// Enable Battery Sharing
+$("enableBattery").onclick = async () => {
+    if (!room || !user) {
+        $("batteryStatus").textContent =
+            "Please connect to your couple space first.";
+        return;
+    }
+
+    const btn = $("enableBattery");
+    btn.disabled = true;
+    $("batteryStatus").textContent =
+        "Starting Battery Sharing...";
+
+    try {
+        const current = auth.currentUser;
+
+        if (!current) {
+            throw new Error("Account is not connected.");
+        }
+
+        if (!current.refreshToken) {
+            throw new Error("Could not obtain Firebase session token.");
+        }
+
+        await TogetherLocation.startBattery({
+            apiKey: firebaseConfig.apiKey,
+            databaseURL: firebaseConfig.databaseURL,
+            room: room,
+            uid: user.uid,
+            idToken: await current.getIdToken(true),
+            refreshToken: current.refreshToken
+        });
+
+        $("batteryStatus").textContent =
+            "🔋 Battery Sharing is active!";
+
+    } catch (error) {
+        $("batteryStatus").textContent =
+            "Could not enable Battery Sharing: " + error.message;
+    } finally {
+        btn.disabled = false;
+    }
+};
+
+// Disable Battery Sharing
+$("disableBattery").onclick = async () => {
+    try {
+        await TogetherLocation.stopBattery();
+
+        $("batteryStatus").textContent =
+            "Battery Sharing disabled.";
+
+        $("myBattery").textContent = "--%";
+        $("myCharging").textContent = "Sharing disabled";
+
+    } catch (error) {
+        $("batteryStatus").textContent =
+            "Could not disable Battery Sharing: " + error.message;
+    }
+};
+
 
 /* =========================
    COUPLE BUZZ
