@@ -156,7 +156,7 @@ public class TogetherBuzzService extends Service {
             );
             alerts.setDescription("Alerts when your partner sends a Buzz.");
             alerts.enableVibration(true);
-            alerts.setVibrationPattern(new long[]{0, 300, 150, 500});
+            alerts.setVibrationPattern(new long[]{0, 500, 200, 800});
             nm.createNotificationChannel(alerts);
         }
     }
@@ -214,7 +214,6 @@ public class TogetherBuzzService extends Service {
 
             vibratePhone();
             showBuzzNotification(fromName);
-
             deleteMessage(base, key);
         }
     }
@@ -232,31 +231,62 @@ public class TogetherBuzzService extends Service {
         }
     }
 
+    // Stronger vibration implementation
     private void vibratePhone() {
         try {
-            long[] pattern = {0, 300, 150, 500};
+            Vibrator vibrator;
 
             if (Build.VERSION.SDK_INT >= 31) {
                 VibratorManager manager =
-                    (VibratorManager) getSystemService(VIBRATOR_MANAGER_SERVICE);
-                if (manager != null) {
-                    manager.getDefaultVibrator().vibrate(
-                        VibrationEffect.createWaveform(pattern, -1)
+                    (VibratorManager) getSystemService(
+                        VIBRATOR_MANAGER_SERVICE
                     );
+
+                if (manager == null) {
+                    android.util.Log.e("TogetherBuzz",
+                        "VibratorManager unavailable");
+                    return;
                 }
+
+                vibrator = manager.getDefaultVibrator();
+
             } else {
-                Vibrator vibrator =
-                    (Vibrator) getSystemService(VIBRATOR_SERVICE);
-                if (vibrator != null) {
-                    if (Build.VERSION.SDK_INT >= 26) {
-                        vibrator.vibrate(
-                            VibrationEffect.createWaveform(pattern, -1)
-                        );
-                    } else {
-                        vibrator.vibrate(pattern, -1);
-                    }
-                }
+                vibrator = (Vibrator) getSystemService(
+                    VIBRATOR_SERVICE
+                );
             }
+
+            if (vibrator == null || !vibrator.hasVibrator()) {
+                android.util.Log.e("TogetherBuzz",
+                    "This device has no available vibrator");
+                return;
+            }
+
+            vibrator.cancel();
+
+            if (Build.VERSION.SDK_INT >= 26) {
+                long[] timings = {0, 500, 200, 800};
+                int[] amplitudes = {0, 255, 0, 255};
+
+                VibrationEffect effect =
+                    VibrationEffect.createWaveform(
+                        timings,
+                        amplitudes,
+                        -1
+                    );
+
+                vibrator.vibrate(effect);
+
+            } else {
+                vibrator.vibrate(
+                    new long[]{0, 500, 200, 800},
+                    -1
+                );
+            }
+
+            android.util.Log.d("TogetherBuzz",
+                "Vibration command executed");
+
         } catch (Exception e) {
             android.util.Log.e("TogetherBuzz",
                 "Vibration failed", e);
@@ -271,7 +301,7 @@ public class TogetherBuzzService extends Service {
                 .setContentText(sender + " sent you a Buzz!")
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
-                .setVibrate(new long[]{0, 300, 150, 500})
+                .setVibrate(new long[]{0, 500, 200, 800})
                 .build();
 
         NotificationManager manager =
