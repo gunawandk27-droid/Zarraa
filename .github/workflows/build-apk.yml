@@ -36,43 +36,64 @@ jobs:
       - name: Create Android project
         run: npx cap add android
 
-      - name: Add and register native background location plugin
+      - name: Add and register native background services
         run: |
           mkdir -p android/app/src/main/java/com/together/couple
+
           cp native/TogetherLocationPlugin.java android/app/src/main/java/com/together/couple/
           cp native/TogetherLocationService.java android/app/src/main/java/com/together/couple/
+          cp native/TogetherBuzzService.java android/app/src/main/java/com/together/couple/
+
           python3 - <<'PY'
           from pathlib import Path
 
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           s = manifest.read_text()
+
           permissions = [
               '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
               '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
               '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
               '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />',
+              '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />',
               '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+              '    <uses-permission android:name="android.permission.VIBRATE" />',
               '    <uses-permission android:name="android.permission.INTERNET" />'
           ]
+
           for permission in permissions:
               if permission not in s:
                   s = s.replace('<application', permission + '\n    <application', 1)
 
-          service = (
-              '        <service android:name="com.together.couple.TogetherLocationService" '
-              'android:enabled="true" android:exported="false" '
-              'android:foregroundServiceType="location" android:stopWithTask="false" />'
-          )
-          if 'TogetherLocationService' not in s:
-              s = s.replace('</application>', service + '\n    </application>')
+          services = [
+              '''        <service
+                  android:name="com.together.couple.TogetherLocationService"
+                  android:enabled="true"
+                  android:exported="false"
+                  android:foregroundServiceType="location"
+                  android:stopWithTask="false" />''',
+              '''        <service
+                  android:name="com.together.couple.TogetherBuzzService"
+                  android:enabled="true"
+                  android:exported="false"
+                  android:foregroundServiceType="specialUse"
+                  android:stopWithTask="false">
+                  <property
+                      android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                      android:value="User-enabled partner Buzz notifications while the app is closed" />
+              </service>'''
+          ]
+
+          for service in services:
+              if service.splitlines()[0].strip() not in s:
+                  s = s.replace('</application>', service + '\n    </application>')
+
           manifest.write_text(s)
 
-          # Capacitor's generated MainActivity is normally an empty BridgeActivity.
-          # Replace it with an explicit registration so the native plugin is available
-          # to JavaScript as TogetherLocation.
           candidates = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
           if not candidates:
               raise SystemExit("MainActivity.java not found")
+
           main = candidates[0]
           main.write_text('''package com.together.couple;
 
