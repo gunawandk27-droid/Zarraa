@@ -1,1 +1,5 @@
-
+{
+  "appId": "com.together.couple",
+  "appName": "Together",
+  "webDir": "."
+}
