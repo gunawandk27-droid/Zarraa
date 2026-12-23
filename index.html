@@ -28,40 +28,40 @@ button.alt{background:#fff;color:#8b4d9a;border:1px solid #e8cbe8;box-shadow:non
 </head>
 <body>
 <div class="wrap">
-<div class="top"><div class="brand">💗 Together</div><div class="pill">Ruang kecil kita berdua</div></div>
+<div class="top"><div class="brand">💗 Together</div><div class="pill">Our little space</div></div>
 
 <section id="login" class="card">
 <div class="heart">💞</div><h1 style="text-align:center">Always together</h1>
-<p class="muted" style="text-align:center">Hubungkan dua akun dengan kode pasangan. Lokasi hanya dibagikan jika pemilik HP menyalakannya.</p>
-<label class="muted">Nama panggilan kamu</label><input id="nickname" maxlength="24" placeholder="Contoh: Sayang">
-<button id="createBtn">Buat kode pasangan</button>
+<p class="muted" style="text-align:center">Connect two accounts with a couple code. Location is shared only when the phone owner turns it on.</p>
+<label class="muted">Your nickname</label><input id="nickname" maxlength="24" placeholder="Example: Love">
+<button id="createBtn">Create couple code</button>
 <div style="text-align:center;color:#a18ca4;font-size:13px;margin:8px">— atau —</div>
-<label class="muted">Masukkan kode dari pasangan</label><input id="pairCode" maxlength="8" placeholder="8 karakter" autocapitalize="characters">
-<button class="alt" id="joinBtn">Gabung dengan pasangan</button><div id="loginMsg" class="muted" role="status"></div>
+<label class="muted">Enter your partner's code</label><input id="pairCode" maxlength="8" placeholder="8 characters" autocapitalize="characters">
+<button class="alt" id="joinBtn">Join your partner</button><div id="loginMsg" class="muted" role="status"></div>
 </section>
 
 <main id="dashboard" class="hidden">
 <section class="card">
-<div class="row" style="align-items:center"><div><div class="muted">Ruang pasangan</div><h1>You & Me 💕</h1></div><button id="leaveBtn" class="alt" style="max-width:105px;padding:10px">Keluar</button></div>
-<p class="muted">Bagikan kode ini hanya kepada pasanganmu.</p><div id="roomCode" class="code"></div><button id="copyBtn" class="alt">Salin kode pasangan</button><div id="members" style="display:grid;gap:12px;margin-top:15px"></div>
+<div class="row" style="align-items:center"><div><div class="muted">Our space</div><h1>You & Me 💕</h1></div><button id="leaveBtn" class="alt" style="max-width:105px;padding:10px">Leave</button></div>
+<p class="muted">Share this code only with your partner.</p><div id="roomCode" class="code"></div><button id="copyBtn" class="alt">Copy couple code</button><div id="members" style="display:grid;gap:12px;margin-top:15px"></div>
 </section>
 
 <section class="card">
-<h2>📍 Lokasi kita</h2><p class="muted">Lokasi tidak aktif otomatis. Tekan tombol di HP yang ingin membagikan lokasinya. Tetap aktifkan aplikasi dan izin lokasi agar titik dapat diperbarui.</p>
-<div class="row"><button id="startLoc">Bagikan lokasi saya</button><button id="stopLoc" class="stop">Hentikan</button></div>
-<div id="locStatus" class="notice">Lokasi belum dibagikan.</div><div id="map"></div>
-<div class="mapnote">Peta OpenStreetMap. Lokasi terlihat oleh anggota ruang ini.</div>
+<h2>📍 Our locations</h2><p class="muted">Location sharing is off by default. Tap the button on the phone that wants to share its location. Keep the app open and location permission enabled for updates.</p>
+<div class="row"><button id="startLoc">Share my location</button><button id="stopLoc" class="stop">Stop sharing</button></div>
+<div id="locStatus" class="notice">Location is not being shared.</div><div id="map"></div>
+<div class="mapnote">OpenStreetMap. Locations are visible to members of this couple space.</div>
 </section>
 
 <section class="card">
-<h2>🕒 Riwayat perjalanan (24 jam)</h2>
-<p class="muted">Menampilkan titik lokasi yang direkam ketika berbagi lokasi aktif. Garis rute menghubungkan titik-titik yang tersimpan.</p>
-<div class="history-meta">Riwayat yang lebih lama dari 24 jam tidak ditampilkan. Penghapusan data lama dilakukan saat aplikasi aktif dan menyimpan lokasi lagi.</div>
-<div id="historyList" class="muted">Belum ada riwayat perjalanan.</div>
+<h2>🕒 Location history (24 hours)</h2>
+<p class="muted">Shows location points recorded while location sharing is enabled. Route lines connect the saved points.</p>
+<div class="history-meta">History older than 24 hours is hidden. Older data is deleted when the app is active and saves a new location.</div>
+<div id="historyList" class="muted">No travel history yet.</div>
 </section>
 
-<section class="card"><h2>💌 Aktivitas pasangan</h2><div id="activities" class="muted">Belum ada aktivitas.</div></section>
-<div class="foot">Dibuat dengan 💗 untuk kalian berdua</div>
+<section class="card"><h2>💌 Couple activity</h2><div id="activities" class="muted">No activity yet.</div></section>
+<div class="foot">Made with 💗 for the two of you</div>
 </main>
 </div>
 
@@ -130,7 +130,7 @@ function setup(){
    let d=document.createElement("div");d.className="person";
    let a=document.createElement("div");a.className="avatar";a.textContent=id===user.uid?"💗":"💜";
    let n=document.createElement("div"),b=document.createElement("strong"),small=document.createElement("div");
-   b.textContent=m.name||"Pasangan";small.className="status";small.textContent=id===user.uid?"Ini kamu":"Anggota pasangan";
+   b.textContent=m.name||"Partner";small.className="status";small.textContent=id===user.uid?"This is you":"Partner";
    n.append(b,small);d.append(a,n);box.append(d);
   });
  }));
@@ -140,7 +140,7 @@ function setup(){
   const locs=s.val()||{};
   Object.entries(locs).forEach(([id,l])=>{
    if(!l||!Number.isFinite(l.lat)||!Number.isFinite(l.lng))return;
-   const label=(l.name||"Pasangan")+(id===user.uid?" (kamu)":"");
+   const label=(l.name||"Partner")+(id===user.uid?" (kamu)":"");
    if(markers[id])markers[id].setLatLng([l.lat,l.lng]).setPopupContent(label);
    else markers[id]=L.marker([l.lat,l.lng]).addTo(map).bindPopup(label);
   });
@@ -163,10 +163,10 @@ function setup(){
   });
   points.sort((a,b)=>a.at-b.at);
   const list=$("historyList");list.innerHTML="";
-  if(!points.length)list.textContent="Belum ada riwayat perjalanan dalam 24 jam terakhir.";
+  if(!points.length)list.textContent="No location history in the last 24 hours.";
   else points.slice().reverse().forEach(p=>{
    const d=document.createElement("div");d.className="activity";
-   d.textContent="📍 "+(p.name||"Pasangan")+" — "+new Date(p.at).toLocaleString("id-ID");
+   d.textContent="📍 "+(p.name||"Partner")+" — "+new Date(p.at).toLocaleString("id-ID");
    list.append(d);
   });
   Object.keys(routeLines).forEach(uid=>{map.removeLayer(routeLines[uid]);delete routeLines[uid];});
@@ -184,10 +184,10 @@ function setup(){
  let first=true;
  offs.push(onChildAdded(ref(db,`rooms/${room}/activities`),s=>{
   const a=s.val();if(!a)return;
-  const d=document.createElement("div");d.className="activity";d.textContent="💌 "+(a.text||"Aktivitas baru");
+  const d=document.createElement("div");d.className="activity";d.textContent="💌 "+(a.text||"New activity");
   $("activities").prepend(d);
   if(!first&&a.by!==user.uid&&"Notification"in window&&Notification.permission==="granted"){
-   new Notification("Together 💗",{body:a.text||"Aktivitas baru"});
+   new Notification("Together 💗",{body:a.text||"New activity"});
   }
  }));
  setTimeout(()=>first=false,1200);
@@ -195,69 +195,69 @@ function setup(){
 
 async function create(){
  nickname=($("nickname").value.trim()||"Together user").slice(0,24);
- if(!user){say("Menghubungkan akun… coba lagi sebentar.");return;}
+ if(!user){say("Connecting your account… please try again in a moment.");return;}
  try{
   let c,exists=true;
   for(let i=0;i<6&&exists;i++){c=codegen();exists=(await get(ref(db,`rooms/${c}`))).exists();}
-  if(exists)throw Error("Gagal membuat kode, coba lagi");
+  if(exists)throw Error("Could not create a code. Please try again.");
   await set(ref(db,`invites/${c}`),{room:c,createdAt:Date.now()});
   await set(ref(db,`rooms/${c}/members/${user.uid}`),{name:nickname,joinedAt:Date.now()});
   room=c;localStorage.setItem("together_room",room);localStorage.setItem("together_name",nickname);
-  await activity(nickname+" membuat ruang Together.");dashboard();
- }catch(e){say("Gagal: "+e.message);}
+  await activity(nickname+" created a Together space.");dashboard();
+ }catch(e){say("Error: "+e.message);}
 }
 async function join(){
  nickname=($("nickname").value.trim()||"Together user").slice(0,24);
  const c=$("pairCode").value.trim().toUpperCase();
- if(!/^[A-HJ-NP-Z2-9]{8}$/.test(c)){say("Masukkan kode 8 karakter yang benar.");return;}
- if(!user){say("Menghubungkan akun… coba lagi sebentar.");return;}
+ if(!/^[A-HJ-NP-Z2-9]{8}$/.test(c)){say("Masukkan kode 8 characters yang benar.");return;}
+ if(!user){say("Connecting your account… please try again in a moment.");return;}
  try{
-  if(!(await get(ref(db,`rooms/${c}`))).exists()){say("Kode tidak ditemukan. Periksa kembali.");return;}
+  if(!(await get(ref(db,`rooms/${c}`))).exists()){say("Code not found. Please check it and try again.");return;}
   await set(ref(db,`rooms/${c}/members/${user.uid}`),{name:nickname,joinedAt:Date.now()});
   room=c;localStorage.setItem("together_room",room);localStorage.setItem("together_name",nickname);
-  await activity(nickname+" bergabung ke ruang Together.");dashboard();
- }catch(e){say("Tidak bisa bergabung: "+e.message);}
+  await activity(nickname+" joined the Together space.");dashboard();
+ }catch(e){say("Could not join: "+e.message);}
 }
 $("createBtn").onclick=create;$("joinBtn").onclick=join;
 $("copyBtn").onclick=async()=>{
- try{await navigator.clipboard.writeText(room);$("copyBtn").textContent="Kode berhasil disalin 💗";}
- catch{$("copyBtn").textContent="Tekan lama kode untuk menyalin";}
+ try{await navigator.clipboard.writeText(room);$("copyBtn").textContent="Code copied 💗";}
+ catch{$("copyBtn").textContent="Long-press the code to copy it";}
 };
 
 function stop(){
  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
- $("locStatus").textContent="Berbagi lokasi dihentikan di HP ini.";
+ $("locStatus").textContent="Location sharing has been stopped on this phone.";
  if(room&&user)remove(ref(db,`rooms/${room}/locations/${user.uid}`)).catch(()=>{});
 }
 $("stopLoc").onclick=stop;
 
 $("startLoc").onclick=()=>{
- if(!navigator.geolocation){$("locStatus").textContent="Perangkat tidak mendukung lokasi.";return;}
+ if(!navigator.geolocation){$("locStatus").textContent="This device does not support location services.";return;}
  if(!room)return;
- $("locStatus").textContent="Meminta izin lokasi Android…";
+ $("locStatus").textContent="Requesting Android location permission…";
  navigator.geolocation.getCurrentPosition(async p=>{
   try{
    await recordLocation(p.coords.latitude,p.coords.longitude);
-   $("locStatus").textContent="Lokasi sedang dibagikan. Tekan Hentikan kapan saja.";
+   $("locStatus").textContent="Lokasi sedang dibagikan. Tekan Stop sharing kapan saja.";
    if("Notification"in window&&Notification.permission==="default")Notification.requestPermission();
-   await activity(nickname+" mulai membagikan lokasi.");
+   await activity(nickname+" started sharing their location.");
    if(watchId===null){
     watchId=navigator.geolocation.watchPosition(p=>{
      recordLocation(p.coords.latitude,p.coords.longitude).catch(e=>{
-      $("locStatus").textContent="Gagal menyimpan riwayat: "+e.message;
+      $("locStatus").textContent="Could not save location history: "+e.message;
      });
-    },e=>$("locStatus").textContent="Lokasi gagal diperbarui: "+e.message,{
+    },e=>$("locStatus").textContent="Could not update location: "+e.message,{
      enableHighAccuracy:true,maximumAge:10000,timeout:20000
     });
    }
-  }catch(e){$("locStatus").textContent="Gagal menyimpan lokasi: "+e.message;}
- },e=>$("locStatus").textContent="Izin lokasi gagal: "+e.message,{
+  }catch(e){$("locStatus").textContent="Could not save location: "+e.message;}
+ },e=>$("locStatus").textContent="Location permission failed: "+e.message,{
   enableHighAccuracy:true,timeout:20000,maximumAge:0
  });
 };
 
 $("leaveBtn").onclick=()=>{
- if(!confirm("Keluar dari ruang di HP ini?"))return;
+ if(!confirm("Leave dari ruang di HP ini?"))return;
  stop();localStorage.removeItem("together_room");localStorage.removeItem("together_name");
  room=null;cleanup();$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");
 };
@@ -269,9 +269,9 @@ onAuthStateChanged(auth,async u=>{
   if(saved&&(await get(ref(db,`rooms/${saved}/members/${user.uid}`))).exists()){
    room=saved;nickname=n||"Together user";dashboard();
   }
- }catch(e){say("Firebase belum siap: "+e.message);}
+ }catch(e){say("Firebase is not ready: "+e.message);}
 });
-signInAnonymously(auth).catch(e=>say("Login Firebase gagal: "+e.message));
+signInAnonymously(auth).catch(e=>say("Firebase sign-in failed: "+e.message));
 </script>
 </body>
 </html>
