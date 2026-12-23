@@ -92,6 +92,38 @@ button.stop{background:#fff0f4;color:#c43b70;border:1px solid #ffd0e1;box-shadow
 <div id="map"></div>
 <div class="mapnote">OpenStreetMap. Locations are visible to members of this couple space.</div>
 </section>
+
+ <!-- LOVE COUNTER -->
+<section class="card" style="text-align:center">
+  <h2>💗 Our Love Counter</h2>
+  <p class="muted">Every day with you is special ❤️</p>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0">
+    <div class="notice">
+      <h2 id="loveYears">0</h2>
+      <small>Years</small>
+    </div>
+    <div class="notice">
+      <h2 id="loveMonths">0</h2>
+      <small>Months</small>
+    </div>
+    <div class="notice">
+      <h2 id="loveDays">0</h2>
+      <small>Days</small>
+    </div>
+  </div>
+
+  <div class="notice">
+    <h2 id="loveTotalDays">0</h2>
+    <small>Days Together 💕</small>
+  </div>
+
+  <p style="margin-top:18px">
+    🎉 Next Anniversary
+  </p>
+  <h2 id="loveCountdown">0 Days</h2>
+  <small id="loveAnniversaryDate" class="muted"></small>
+</section>
  
 <!-- SHARED DRAWING -->
 <section class="card">
@@ -617,6 +649,82 @@ $("startLoc").onclick=async()=>{
   maximumAge:0
  });
 };
+
+/* =========================
+   LOVE COUNTER
+========================= */
+
+function updateLoveCounter() {
+    const start = new Date(2025, 7, 17);
+    const today = new Date();
+
+    const startDay = new Date(
+        start.getFullYear(),
+        start.getMonth(),
+        start.getDate()
+    );
+
+    const todayDay = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+    );
+
+    if (todayDay < startDay) return;
+
+    let years = today.getFullYear() - start.getFullYear();
+    let months = today.getMonth() - start.getMonth();
+    let days = today.getDate() - start.getDate();
+
+    if (days < 0) {
+        months--;
+        const previousMonth = new Date(
+            today.getFullYear(),
+            today.getMonth(),
+            0
+        );
+        days += previousMonth.getDate();
+    }
+
+    if (months < 0) {
+        years--;
+        months += 12;
+    }
+
+    const totalDays = Math.floor(
+        (todayDay - startDay) / 86400000
+    );
+
+    let nextYear = today.getFullYear();
+
+    let anniversary = new Date(nextYear, 7, 17);
+
+    if (todayDay >= anniversary) {
+        nextYear++;
+        anniversary = new Date(nextYear, 7, 17);
+    }
+
+    const countdown = Math.round(
+        (anniversary - todayDay) / 86400000
+    );
+
+    $("loveYears").textContent = years;
+    $("loveMonths").textContent = months;
+    $("loveDays").textContent = days;
+    $("loveTotalDays").textContent = totalDays;
+    $("loveCountdown").textContent =
+        countdown + " Days";
+
+    $("loveAnniversaryDate").textContent =
+        anniversary.toLocaleDateString("en-US", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+}
+
+updateLoveCounter();
+setInterval(updateLoveCounter, 60000);
  
 /* =========================
    SHARED DRAWING
