@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -8,51 +9,108 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--p:#ff6fae;--v:#8b5cf6;--ink:#38243f;--muted:#88758e}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(145deg,#fff0f7,#f1eaff 65%,#fff);color:var(--ink);min-height:100vh}
-.wrap{max-width:520px;margin:auto;padding:18px 15px 40px}.top{display:flex;justify-content:space-between;align-items:center;padding:10px 3px 18px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(145deg,#fff0f7,#f1eaff 65%,#fff);color:var(--ink);min-height:100vh}
+.wrap{max-width:520px;margin:auto;padding:18px 15px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 3px 18px}
 .brand{font-weight:850;font-size:25px;background:linear-gradient(90deg,#f45b9a,#8556e8);color:transparent;background-clip:text}
 .pill{font-size:12px;background:#ffffffb8;border:1px solid #f2d7ed;padding:7px 11px;border-radius:30px;color:#8c5795}
 .card{background:#ffffffdf;border:1px solid #f4d9ee;border-radius:22px;padding:19px;margin:12px 0;box-shadow:0 10px 30px #8e4c8d12}
-h1{font-size:26px;margin:4px 0 8px}h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:14px;line-height:1.5}
-.heart{font-size:42px;text-align:center;margin:5px 0}input{width:100%;padding:14px;border:1px solid #e9cde8;border-radius:13px;background:#fff;font-size:16px;color:var(--ink);margin:7px 0}
+h1{font-size:26px;margin:4px 0 8px}
+h2{font-size:18px;margin:0 0 12px}
+.muted{color:var(--muted);font-size:14px;line-height:1.5}
+.heart{font-size:42px;text-align:center;margin:5px 0}
+input{width:100%;padding:14px;border:1px solid #e9cde8;border-radius:13px;background:#fff;font-size:16px;color:var(--ink);margin:7px 0}
 button{border:0;border-radius:14px;padding:14px 16px;font-size:15px;font-weight:750;cursor:pointer;background:linear-gradient(100deg,var(--p),var(--v));color:white;width:100%;margin:6px 0;box-shadow:0 7px 16px #b65aa32b}
-button.alt{background:#fff;color:#8b4d9a;border:1px solid #e8cbe8;box-shadow:none}button.stop{background:#fff0f4;color:#c43b70;border:1px solid #ffd0e1;box-shadow:none}
-.row{display:flex;gap:9px}.row>*{flex:1;min-width:0}.hidden{display:none!important}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.alt{background:#fff;color:#8b4d9a;border:1px solid #e8cbe8;box-shadow:none}
+button.stop{background:#fff0f4;color:#c43b70;border:1px solid #ffd0e1;box-shadow:none}
+.row{display:flex;gap:9px}
+.row>*{flex:1;min-width:0}
+.hidden{display:none!important}
 .code{font-size:25px;letter-spacing:5px;font-weight:850;text-align:center;color:#8b4dba;padding:13px;background:#fbf2ff;border:1px dashed #d7b3e9;border-radius:15px;user-select:all}
-.person{display:flex;align-items:center;gap:12px}.avatar{width:45px;height:45px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffb0d0,#c5a4ff);font-size:23px}
-.status{font-size:12px;color:#8b7b90}#map{height:310px;border-radius:17px;overflow:hidden;background:#f5e9f7}
-.mapnote,.foot{font-size:12px;color:#a18ca4;margin-top:8px}.activity{padding:10px 0;border-bottom:1px solid #f3e4f0;font-size:14px}
+.person{display:flex;align-items:center;gap:12px}
+.avatar{width:45px;height:45px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffb0d0,#c5a4ff);font-size:23px}
+.status{font-size:12px;color:#8b7b90}
+#map{height:310px;border-radius:17px;overflow:hidden;background:#f5e9f7}
+.mapnote,.foot{font-size:12px;color:#a18ca4;margin-top:8px}
+.activity{padding:10px 0;border-bottom:1px solid #f3e4f0;font-size:14px}
 .notice{padding:12px;border-radius:13px;background:#fff5d9;color:#775a19;font-size:13px;line-height:1.45;margin:10px 0}
-.foot{text-align:center;padding:18px 0}.history-meta{font-size:12px;color:#9a849f;margin:8px 0}
+.foot{text-align:center;padding:18px 0}
+.history-meta{font-size:12px;color:#9a849f;margin:8px 0}
 .history-entry{padding:10px 0;border-bottom:1px solid #f3e4f0;font-size:13px;line-height:1.45}
 .history-entry:last-child{border-bottom:0}
+.buzz-card{background:linear-gradient(145deg,#fff7fb,#f8f1ff);border:1px solid #f0d5ef}
+.buzz-heart{text-align:center;font-size:38px;margin:5px 0}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="top"><div class="brand">💗 Together</div><div class="pill">Our little space</div></div>
+<div class="top">
+<div class="brand">💗 Together</div>
+<div class="pill">Our little space</div>
+</div>
 
 <section id="login" class="card">
-<div class="heart">💞</div><h1 style="text-align:center">Always together</h1>
+<div class="heart">💞</div>
+<h1 style="text-align:center">Always together</h1>
 <p class="muted" style="text-align:center">Connect two accounts with a couple code. Location is shared only when the phone owner turns it on.</p>
-<label class="muted">Your nickname</label><input id="nickname" maxlength="24" placeholder="Example: Love">
+<label class="muted">Your nickname</label>
+<input id="nickname" maxlength="24" placeholder="Example: Love">
 <button id="createBtn">Create couple code</button>
 <div style="text-align:center;color:#a18ca4;font-size:13px;margin:8px">— or —</div>
-<label class="muted">Enter your partner's code</label><input id="pairCode" maxlength="8" placeholder="8 characters" autocapitalize="characters">
-<button class="alt" id="joinBtn">Join your partner</button><div id="loginMsg" class="muted" role="status"></div>
+<label class="muted">Enter your partner's code</label>
+<input id="pairCode" maxlength="8" placeholder="8 characters" autocapitalize="characters">
+<button class="alt" id="joinBtn">Join your partner</button>
+<div id="loginMsg" class="muted" role="status"></div>
 </section>
 
 <main id="dashboard" class="hidden">
+
 <section class="card">
-<div class="row" style="align-items:center"><div><div class="muted">Our space</div><h1>You & Me 💕</h1></div><button id="leaveBtn" class="alt" style="max-width:105px;padding:10px">Leave</button></div>
-<p class="muted">Share this code only with your partner.</p><div id="roomCode" class="code"></div><button id="copyBtn" class="alt">Copy couple code</button><div id="members" style="display:grid;gap:12px;margin-top:15px"></div>
+<div class="row" style="align-items:center">
+<div>
+<div class="muted">Our space</div>
+<h1>You & Me 💕</h1>
+</div>
+<button id="leaveBtn" class="alt" style="max-width:105px;padding:10px">Leave</button>
+</div>
+<p class="muted">Share this code only with your partner.</p>
+<div id="roomCode" class="code"></div>
+<button id="copyBtn" class="alt">Copy couple code</button>
+<div id="members" style="display:grid;gap:12px;margin-top:15px"></div>
 </section>
 
 <section class="card">
-<h2>📍 Our locations</h2><p class="muted">Location sharing is off by default. Tap the button on the phone that wants to share its location. Keep the app open and location permission enabled for updates.</p>
-<div class="row"><button id="startLoc">Share my location</button><button id="stopLoc" class="stop">Stop sharing</button></div>
-<div id="locStatus" class="notice">Location is not being shared.</div><div id="map"></div>
+<h2>📍 Our locations</h2>
+<p class="muted">Location sharing is off by default. Tap the button on the phone that wants to share its location. Keep the app open and location permission enabled for updates.</p>
+<div class="row">
+<button id="startLoc">Share my location</button>
+<button id="stopLoc" class="stop">Stop sharing</button>
+</div>
+<div id="locStatus" class="notice">Location is not being shared.</div>
+<div id="map"></div>
 <div class="mapnote">OpenStreetMap. Locations are visible to members of this couple space.</div>
+</section>
+
+<!-- BUZZ FEATURE -->
+<section class="card buzz-card">
+<div class="buzz-heart">💗</div>
+<h2 style="text-align:center">Couple Buzz</h2>
+<p class="muted" style="text-align:center">
+Send a little vibration to your partner's phone, even when Together is not open, while the Buzz service remains active.
+</p>
+
+<div class="row">
+<button id="enableBuzz">Enable Buzz</button>
+<button id="disableBuzz" class="stop">Disable Buzz</button>
+</div>
+
+<button id="sendBuzz">💗 Send Buzz to Partner</button>
+
+<div id="buzzStatus" class="notice">
+Buzz receiving is not enabled on this phone.
+</div>
 </section>
 
 <section class="card">
@@ -62,7 +120,11 @@ button.alt{background:#fff;color:#8b4d9a;border:1px solid #e8cbe8;box-shadow:non
 <div id="historyList" class="muted">No travel history yet.</div>
 </section>
 
-<section class="card"><h2>💌 Couple activity</h2><div id="activities" class="muted">No activity yet.</div></section>
+<section class="card">
+<h2>💌 Couple activity</h2>
+<div id="activities" class="muted">No activity yet.</div>
+</section>
+
 <div class="foot">Made with 💓 by Zarr for Raa</div>
 </main>
 </div>
@@ -70,10 +132,11 @@ button.alt{background:#fff;color:#8b4d9a;border:1px solid #e8cbe8;box-shadow:non
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { registerPlugin } from "https://esm.sh/@capacitor/core@7.4.3";
-const TogetherLocation = registerPlugin("TogetherLocation");
+import{registerPlugin}from"https://esm.sh/@capacitor/core@7.4.3";
 import{getAuth,signInAnonymously,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getDatabase,ref,get,set,onValue,onChildAdded,push,remove}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const TogetherLocation=registerPlugin("TogetherLocation");
 
 const firebaseConfig={
  apiKey:"AIzaSyB18p5ASRmTsh2c4YOiSB2bV7YHxYYn-ik",
@@ -86,29 +149,62 @@ const firebaseConfig={
  measurementId:"G-GJMZFQ7FCJ"
 };
 
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),$=id=>document.getElementById(id);
-let user=null,room=null,nickname="",watchId=null,historyTimer=null,map=null,markers={},offs=[],routeLines={};
-let latestPosition=null,lastSavedAt=0,savingLocation=false,nativeTracking=false;
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const $=id=>document.getElementById(id);
+
+let user=null;
+let room=null;
+let nickname="";
+let watchId=null;
+let historyTimer=null;
+let map=null;
+let markers={};
+let offs=[];
+let routeLines={};
+let partnerUid=null;
+let latestPosition=null;
+let lastSavedAt=0;
+let savingLocation=false;
+let nativeTracking=false;
+
 const LOCATION_INTERVAL_MS=10000;
 const HISTORY_MS=24*60*60*1000;
-const cleanup=()=>{offs.forEach(f=>f());offs=[]};
-const say=t=>{$("loginMsg").textContent=t};
-const codegen=()=>{let s="",c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";for(let i=0;i<8;i++)s+=c[Math.floor(Math.random()*c.length)];return s};
+
+const cleanup=()=>{
+ offs.forEach(f=>f());
+ offs=[];
+};
+
+const say=t=>{
+ $("loginMsg").textContent=t;
+};
+
+const codegen=()=>{
+ let s="",c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ for(let i=0;i<8;i++)s+=c[Math.floor(Math.random()*c.length)];
+ return s;
+};
 
 async function syncNativeTracking(){
  try{
   const result=await TogetherLocation.isRunning();
   nativeTracking=!!result.running;
   $("locStatus").textContent=nativeTracking
-   ? "Background location sharing is active. Target update: every 10 seconds."
-   : "Location is not being shared.";
+   ?"Background location sharing is active. Target update: every 10 seconds."
+   :"Location is not being shared.";
  }catch(e){
   console.warn("Could not check location service:",e);
  }
 }
 
 async function activity(text){
- if(room&&user)await push(ref(db,`rooms/${room}/activities`),{text,by:user.uid,at:Date.now()});
+ if(room&&user){
+  await push(ref(db,`rooms/${room}/activities`),{
+   text,by:user.uid,at:Date.now()
+  });
+ }
 }
 
 /* Save one latest GPS fix to live location and history. */
@@ -117,16 +213,25 @@ async function recordLocation(lat,lng){
  savingLocation=true;
  const now=Date.now();
  const point={lat,lng,name:nickname,at:now};
+
  try{
-  await set(ref(db,`rooms/${room}/locations/${user.uid}`),{...point,updatedAt:now});
+  await set(ref(db,`rooms/${room}/locations/${user.uid}`),{
+   ...point,updatedAt:now
+  });
+
   await push(ref(db,`rooms/${room}/history/${user.uid}`),point);
+
   const historyRef=ref(db,`rooms/${room}/history/${user.uid}`);
   const old=await get(historyRef);
   const deletions=[];
+
   old.forEach(item=>{
    const at=item.val()?.at;
-   if(!Number.isFinite(at)||at<now-HISTORY_MS)deletions.push(remove(item.ref));
+   if(!Number.isFinite(at)||at<now-HISTORY_MS){
+    deletions.push(remove(item.ref));
+   }
   });
+
   if(deletions.length)await Promise.all(deletions);
   lastSavedAt=now;
  }finally{
@@ -140,13 +245,19 @@ async function saveLatestPosition(){
 }
 
 function stopLocationTimer(){
- if(historyTimer!==null){clearInterval(historyTimer);historyTimer=null;}
+ if(historyTimer!==null){
+  clearInterval(historyTimer);
+  historyTimer=null;
+ }
 }
 
 function ensureMap(){
  if(map)return;
  map=L.map("map").setView([-2.5,118],4);
- L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+  maxZoom:19,
+  attribution:"© OpenStreetMap"
+ }).addTo(map);
 }
 
 function dashboard(){
@@ -155,51 +266,93 @@ function dashboard(){
  $("roomCode").textContent=room;
  setup();
  syncNativeTracking();
- setTimeout(()=>{if(map)map.invalidateSize()},250);
+ setTimeout(()=>{
+  if(map)map.invalidateSize();
+ },250);
 }
 
 document.addEventListener("visibilitychange",()=>{
  if(!document.hidden&&room)syncNativeTracking();
 });
+
 window.addEventListener("focus",()=>{
  if(room)syncNativeTracking();
 });
+
 window.addEventListener("pageshow",()=>{
  if(room)syncNativeTracking();
 });
 
 function setup(){
  cleanup();
+
+ // Couple members and partner UID
  offs.push(onValue(ref(db,`rooms/${room}/members`),s=>{
-  let box=$("members");box.innerHTML="";
+  const box=$("members");
+  box.innerHTML="";
+  partnerUid=null;
+
   Object.entries(s.val()||{}).forEach(([id,m])=>{
-   let d=document.createElement("div");d.className="person";
-   let a=document.createElement("div");a.className="avatar";a.textContent=id===user.uid?"💗":"💜";
-   let n=document.createElement("div"),b=document.createElement("strong"),small=document.createElement("div");
-   b.textContent=m.name||"Partner";small.className="status";small.textContent=id===user.uid?"This is you":"Partner";
-   n.append(b,small);d.append(a,n);box.append(d);
+   if(id!==user.uid)partnerUid=id;
+
+   const d=document.createElement("div");
+   d.className="person";
+
+   const a=document.createElement("div");
+   a.className="avatar";
+   a.textContent=id===user.uid?"💗":"💜";
+
+   const n=document.createElement("div");
+   const b=document.createElement("strong");
+   const small=document.createElement("div");
+
+   b.textContent=m.name||"Partner";
+   small.className="status";
+   small.textContent=id===user.uid?"This is you":"Partner";
+
+   n.append(b,small);
+   d.append(a,n);
+   box.append(d);
   });
  }));
+
  ensureMap();
 
  offs.push(onValue(ref(db,`rooms/${room}/locations`),s=>{
   const locs=s.val()||{};
+
   Object.entries(locs).forEach(([id,l])=>{
    if(!l||!Number.isFinite(l.lat)||!Number.isFinite(l.lng))return;
+
    const label=(l.name||"Partner")+(id===user.uid?" (you)":"");
-   if(markers[id])markers[id].setLatLng([l.lat,l.lng]).setPopupContent(label);
-   else markers[id]=L.marker([l.lat,l.lng]).addTo(map).bindPopup(label);
+
+   if(markers[id]){
+    markers[id].setLatLng([l.lat,l.lng]).setPopupContent(label);
+   }else{
+    markers[id]=L.marker([l.lat,l.lng]).addTo(map).bindPopup(label);
+   }
   });
+
   Object.keys(markers).forEach(id=>{
-   if(!locs[id]){map.removeLayer(markers[id]);delete markers[id];}
+   if(!locs[id]){
+    map.removeLayer(markers[id]);
+    delete markers[id];
+   }
   });
-  const pts=Object.values(locs).filter(x=>x&&Number.isFinite(x.lat)&&Number.isFinite(x.lng)).map(x=>[x.lat,x.lng]);
+
+  const pts=Object.values(locs)
+   .filter(x=>x&&Number.isFinite(x.lat)&&Number.isFinite(x.lng))
+   .map(x=>[x.lat,x.lng]);
+
   if(pts.length===1)map.setView(pts[0],14);
   if(pts.length>1)map.fitBounds(pts,{padding:[25,25],maxZoom:15});
  }));
 
  offs.push(onValue(ref(db,`rooms/${room}/history`),s=>{
-  const all=s.val()||{},cutoff=Date.now()-HISTORY_MS,points=[];
+  const all=s.val()||{};
+  const cutoff=Date.now()-HISTORY_MS;
+  const points=[];
+
   Object.entries(all).forEach(([uid,entries])=>{
    Object.values(entries||{}).forEach(p=>{
     if(p&&Number.isFinite(p.at)&&p.at>=cutoff&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)){
@@ -207,10 +360,13 @@ function setup(){
     }
    });
   });
+
   points.sort((a,b)=>a.at-b.at);
+
   const list=$("historyList");
   list.innerHTML="";
   const newestFirst=points.slice().reverse();
+
   if(!newestFirst.length){
    list.textContent="No location history in the last 24 hours.";
   }else{
@@ -221,68 +377,116 @@ function setup(){
     list.append(d);
    });
   }
-  Object.keys(routeLines).forEach(uid=>{map.removeLayer(routeLines[uid]);delete routeLines[uid];});
+
+  Object.keys(routeLines).forEach(uid=>{
+   map.removeLayer(routeLines[uid]);
+   delete routeLines[uid];
+  });
+
   const byUser={};
   points.forEach(p=>(byUser[p.uid]??=[]).push(p));
+
   Object.entries(byUser).forEach(([uid,arr])=>{
    if(arr.length>1){
     routeLines[uid]=L.polyline(arr.map(p=>[p.lat,p.lng]),{
-     color:uid===user.uid?"#d946a6":"#8b5cf6",weight:5,opacity:.8
+     color:uid===user.uid?"#d946a6":"#8b5cf6",
+     weight:5,
+     opacity:.8
     }).addTo(map);
    }
   });
  }));
 
  let first=true;
+
  offs.push(onChildAdded(ref(db,`rooms/${room}/activities`),s=>{
-  const a=s.val();if(!a)return;
-  const d=document.createElement("div");d.className="activity";d.textContent="💌 "+(a.text||"New activity");
+  const a=s.val();
+  if(!a)return;
+
+  const d=document.createElement("div");
+  d.className="activity";
+  d.textContent="💌 "+(a.text||"New activity");
   $("activities").prepend(d);
+
   if(!first&&a.by!==user.uid&&"Notification"in window&&Notification.permission==="granted"){
    new Notification("Together 💗",{body:a.text||"New activity"});
   }
  }));
+
  setTimeout(()=>first=false,1200);
 }
 
 async function create(){
-  nickname = ($("nickname").value.trim() || "Together user").slice(0,24);
-  if(!user){say("Connecting your account. Please try again.");return;}
-  $("createBtn").disabled = true;
-  say("Creating your couple space...");
-  try {
-    const c = codegen();
-    const now = Date.now();
-    await set(ref(db, `rooms/${c}`), {
-      members: {[user.uid]: {name: nickname, joinedAt: now}}
-    });
-    await set(ref(db, `invites/${c}`), {room: c, createdAt: now});
-    room = c;
-    localStorage.setItem("together_room", room);
-    localStorage.setItem("together_name", nickname);
-    await activity(nickname + " created a Together space.");
-    dashboard();
-  } catch(e) {
-    say("Could not create code: " + (e.code || e.message));
-  } finally {
-    $("createBtn").disabled = false;
-  }
+ nickname=($("nickname").value.trim()||"Together user").slice(0,24);
+
+ if(!user){
+  say("Connecting your account. Please try again.");
+  return;
+ }
+
+ $("createBtn").disabled=true;
+ say("Creating your couple space...");
+
+ try{
+  const c=codegen();
+  const now=Date.now();
+
+  await set(ref(db,`rooms/${c}`),{
+   members:{
+    [user.uid]:{name:nickname,joinedAt:now}
+   }
+  });
+
+  await set(ref(db,`invites/${c}`),{
+   room:c,createdAt:now
+  });
+
+  room=c;
+  localStorage.setItem("together_room",room);
+  localStorage.setItem("together_name",nickname);
+
+  await activity(nickname+" created a Together space.");
+  dashboard();
+ }catch(e){
+  say("Could not create code: "+(e.code||e.message));
+ }finally{
+  $("createBtn").disabled=false;
+ }
 }
 
 async function join(){
  nickname=($("nickname").value.trim()||"Together user").slice(0,24);
  const c=$("pairCode").value.trim().toUpperCase();
- if(!/^[A-HJ-NP-Z2-9]{8}$/.test(c)){say("Please enter a valid 8-character code.");return;}
- if(!user){say("Connecting your account… please try again.");return;}
+
+ if(!/^[A-HJ-NP-Z2-9]{8}$/.test(c)){
+  say("Please enter a valid 8-character code.");
+  return;
+ }
+
+ if(!user){
+  say("Connecting your account… please try again.");
+  return;
+ }
+
  $("joinBtn").disabled=true;
  say("Checking couple code…");
+
  try{
   const invite=await get(ref(db,`invites/${c}`));
-  if(!invite.exists()||invite.val().room!==c){say("Code not found. Please check it.");return;}
-  await set(ref(db,`rooms/${c}/members/${user.uid}`),{name:nickname,joinedAt:Date.now()});
+
+  if(!invite.exists()||invite.val().room!==c){
+   say("Code not found. Please check it.");
+   return;
+  }
+
+  await set(ref(db,`rooms/${c}/members/${user.uid}`),{
+   name:nickname,joinedAt:Date.now()
+  });
+
   room=c;
   localStorage.setItem("together_room",room);
   localStorage.setItem("together_name",nickname);
+
   await activity(nickname+" joined the Together space.");
   dashboard();
  }catch(e){
@@ -296,67 +500,195 @@ $("createBtn").addEventListener("click",create);
 $("joinBtn").addEventListener("click",join);
 
 $("copyBtn").onclick=async()=>{
- try{await navigator.clipboard.writeText(room);$("copyBtn").textContent="Code copied 💗";}
- catch{$("copyBtn").textContent="Long-press the code to copy it";}
+ try{
+  await navigator.clipboard.writeText(room);
+  $("copyBtn").textContent="Code copied 💗";
+ }catch{
+  $("copyBtn").textContent="Long-press the code to copy it";
+ }
 };
 
 async function stop(){
- if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
- stopLocationTimer();latestPosition=null;lastSavedAt=0;
- try{await TogetherLocation.stop();}catch(e){console.warn("Could not stop native service",e);}
+ if(watchId!==null){
+  navigator.geolocation.clearWatch(watchId);
+  watchId=null;
+ }
+
+ stopLocationTimer();
+ latestPosition=null;
+ lastSavedAt=0;
+
+ try{
+  await TogetherLocation.stop();
+ }catch(e){
+  console.warn("Could not stop native service",e);
+ }
+
  nativeTracking=false;
  $("locStatus").textContent="Location sharing has been stopped on this phone.";
- if(room&&user)remove(ref(db,`rooms/${room}/locations/${user.uid}`)).catch(()=>{});
+
+ if(room&&user){
+  remove(ref(db,`rooms/${room}/locations/${user.uid}`)).catch(()=>{});
+ }
 }
+
 $("stopLoc").onclick=stop;
 
 $("startLoc").onclick=async()=>{
- if(!navigator.geolocation){$("locStatus").textContent="This device does not support location services.";return;}
+ if(!navigator.geolocation){
+  $("locStatus").textContent="This device does not support location services.";
+  return;
+ }
+
  if(!room||!user)return;
+
  try{
   const state=await TogetherLocation.isRunning();
-  if(state.running){nativeTracking=true;$("locStatus").textContent="Background location sharing is already active.";return;}
- }catch(e){console.warn("Could not check native service:",e);}
+
+  if(state.running){
+   nativeTracking=true;
+   $("locStatus").textContent="Background location sharing is already active.";
+   return;
+  }
+ }catch(e){
+  console.warn("Could not check native service:",e);
+ }
+
  $("locStatus").textContent="Checking location permission…";
+
  navigator.geolocation.getCurrentPosition(async p=>{
   try{
    const current=auth.currentUser;
    if(!current)throw new Error("Your account is not signed in.");
+
    const refreshToken=current.refreshToken;
    if(!refreshToken)throw new Error("Could not obtain Firebase session token.");
-   await TogetherLocation.start({apiKey:firebaseConfig.apiKey,databaseURL:firebaseConfig.databaseURL,
-    room:room,uid:user.uid,nickname:nickname,idToken:await current.getIdToken(true),
-    refreshToken:refreshToken,intervalMs:10000});
+
+   await TogetherLocation.start({
+    apiKey:firebaseConfig.apiKey,
+    databaseURL:firebaseConfig.databaseURL,
+    room:room,
+    uid:user.uid,
+    nickname:nickname,
+    idToken:await current.getIdToken(true),
+    refreshToken:refreshToken,
+    intervalMs:10000
+   });
+
    nativeTracking=true;
    $("locStatus").textContent="Background location sharing is active. Target update: every 10 seconds.";
    await activity(nickname+" started sharing their location.");
-  }catch(e){$("locStatus").textContent="Could not start background location: "+(e.message||e);}
- },e=>$("locStatus").textContent="Location permission failed: "+e.message,
- {enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  }catch(e){
+   $("locStatus").textContent="Could not start background location: "+(e.message||e);
+  }
+ },e=>{
+  $("locStatus").textContent="Location permission failed: "+e.message;
+ },{
+  enableHighAccuracy:true,
+  timeout:20000,
+  maximumAge:0
+ });
+};
+
+/* =========================
+   COUPLE BUZZ
+========================= */
+
+// Enable Buzz receiving on this phone
+$("enableBuzz").onclick=async()=>{
+ if(!room||!user){
+  $("buzzStatus").textContent="Please connect to your couple space first.";
+  return;
+ }
+
+ const btn=$("enableBuzz");
+ btn.disabled=true;
+ $("buzzStatus").textContent="Starting Buzz service...";
+
+ try{
+  const current=auth.currentUser;
+  if(!current)throw new Error("Account is not connected.");
+
+  if(!current.refreshToken)throw new Error("Could not obtain Firebase session token.");
+
+  await TogetherLocation.startBuzz({
+   apiKey:firebaseConfig.apiKey,
+   databaseURL:firebaseConfig.databaseURL,
+   room:room,
+   uid:user.uid,
+   nickname:nickname,
+   idToken:await current.getIdToken(true),
+   refreshToken:current.refreshToken
+  });
+
+  $("buzzStatus").textContent="💗 Buzz receiving is enabled on this phone.";
+ }catch(e){
+  $("buzzStatus").textContent="Could not enable Buzz: "+(e.message||e);
+ }finally{
+  btn.disabled=false;
+ }
+};
+
+// Disable Buzz receiving on this phone
+$("disableBuzz").onclick=async()=>{
+ const btn=$("disableBuzz");
+ btn.disabled=true;
+ $("buzzStatus").textContent="Stopping Buzz service...";
+
+ try{
+  await TogetherLocation.stopBuzz();
+  $("buzzStatus").textContent="Buzz receiving has been disabled on this phone.";
+ }catch(e){
+  $("buzzStatus").textContent="Could not disable Buzz: "+(e.message||e);
+ }finally{
+  btn.disabled=false;
+ }
+};
+
+// Send Buzz to partner
+$("sendBuzz").onclick=async()=>{
+ if(!room||!user){
+  $("buzzStatus").textContent="Please connect to your couple space first.";
+  return;
+ }
+
+ if(!partnerUid){
+  $("buzzStatus").textContent="Your partner has not joined this space yet.";
+  return;
+ }
+
+ const btn=$("sendBuzz");
+ btn.disabled=true;
+ $("buzzStatus").textContent="Sending Buzz...";
+
+ try{
+  await push(
+   ref(db,`rooms/${room}/buzz/${partnerUid}`),
+   {
+    from:user.uid,
+    fromName:nickname,
+    at:Date.now()
+   }
+  );
+
+  $("buzzStatus").textContent="💗 Buzz sent to your partner!";
+ }catch(e){
+  $("buzzStatus").textContent="Could not send Buzz: "+(e.message||e);
+ }finally{
+  btn.disabled=false;
+ }
 };
 
 $("leaveBtn").onclick=()=>{
  if(!confirm("Leave this space on this phone?"))return;
- stop();localStorage.removeItem("together_room");localStorage.removeItem("together_name");
- room=null;cleanup();$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");
-};
 
-onAuthStateChanged(auth,async u=>{
- if(!u){say("Connecting to Together…");return;}
- user=u;
- say("Account connected. You can create a code.");
- try{
-  const saved=localStorage.getItem("together_room");
-  const n=localStorage.getItem("together_name");
-  if(saved&&(await get(ref(db,`rooms/${saved}/members/${user.uid}`))).exists()){
-   room=saved;nickname=n||"Together user";dashboard();
-  }
- }catch(e){say("Firebase error: "+(e.code||e.message));}
-});
+ stop();
+ localStorage.removeItem("together_room");
+ localStorage.removeItem("together_name");
 
-signInAnonymously(auth).catch(e=>{
- say("Firebase sign-in failed: "+(e.code||e.message));
-});
-</script>
-</body>
-</html>
+ room=null;
+ partnerUid=null;
+ cleanup();
+
+ $("dashboard").classList.add("hidden");
+ 
