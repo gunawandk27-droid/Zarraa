@@ -315,16 +315,30 @@ $("leaveBtn").onclick=()=>{
  room=null;cleanup();$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");
 };
 
+
 onAuthStateChanged(auth,async u=>{
- if(!u)return;user=u;
+ if(!u){
+  say("Connecting to Together...");
+  return;
+ }
+
+ user=u;
+ say("Account connected. You can create a code.");
+
  try{
-  const saved=localStorage.getItem("together_room"),n=localStorage.getItem("together_name");
+  const saved=localStorage.getItem("together_room");
+  const n=localStorage.getItem("together_name");
+
   if(saved&&(await get(ref(db,`rooms/${saved}/members/${user.uid}`))).exists()){
-   room=saved;nickname=n||"Together user";dashboard();
+   room=saved;
+   nickname=n||"Together user";
+   dashboard();
   }
- }catch(e){say("Firebase is not ready: "+e.message);}
+ }catch(e){
+  say("Firebase error: "+e.message);
+ }
 });
-signInAnonymously(auth).catch(e=>say("Firebase sign-in failed: "+e.message));
-</script>
-</body>
-</html>
+
+signInAnonymously(auth).catch(e=>{
+ say("Firebase sign-in failed: "+e.message);
+});
