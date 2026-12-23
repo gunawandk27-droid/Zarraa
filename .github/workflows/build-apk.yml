@@ -1,6 +1,6 @@
 name: Build Together APK
 
-on:
+'on':
 workflow_dispatch:
 push:
 branches:
@@ -9,10 +9,9 @@ branches:
 jobs:
 build:
 runs-on: ubuntu-latest
-
 steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+- name: Checkout
+uses: actions/checkout@v4
 
   - name: Setup Node
     uses: actions/setup-node@v4
@@ -25,37 +24,23 @@ steps:
       distribution: temurin
       java-version: 21
 
-  - name: Setup Android SDK
+  - name: Setup Android
     uses: android-actions/setup-android@v4
-
-  - name: Check project files
-    run: |
-      ls -la
-      test -f package.json
-      test -f index.html
 
   - name: Install dependencies
     run: npm install
 
   - name: Build web
-    run: |
-      npm run build
-      test -f www/index.html
+    run: npm run build
 
   - name: Create Android project
-    run: |
-      if [ ! -d android ]; then
-        npx cap add android
-      fi
+    run: npx cap add android
 
   - name: Sync Android
     run: npx cap sync android
 
   - name: Build APK
-    run: |
-      cd android
-      chmod +x gradlew
-      ./gradlew --no-daemon assembleDebug --stacktrace
+    run: cd android && chmod +x gradlew && ./gradlew assembleDebug --stacktrace
 
   - name: Upload APK
     uses: actions/upload-artifact@v4
