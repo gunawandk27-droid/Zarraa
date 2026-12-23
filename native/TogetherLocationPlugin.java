@@ -8,8 +8,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Vibrator;
-import android.os.VibratorManager;
-import android.os.VibrationEffect;
 
 import androidx.core.content.ContextCompat;
 
@@ -215,48 +213,29 @@ public class TogetherLocationPlugin extends Plugin {
         }
     }
 
-    // Direct vibration test without notification
+    // Direct vibration test - Android 10+
     @PluginMethod
     public void testVibration(PluginCall call) {
         try {
-            Vibrator vibrator;
-
-            if (Build.VERSION.SDK_INT >= 31) {
-                VibratorManager manager =
-                    (VibratorManager) getContext().getSystemService(
-                        android.content.Context.VIBRATOR_MANAGER_SERVICE
-                    );
-
-                if (manager == null) {
-                    call.reject("VibratorManager unavailable");
-                    return;
-                }
-
-                vibrator = manager.getDefaultVibrator();
-
-            } else {
-                vibrator = (Vibrator) getContext().getSystemService(
+            Vibrator vibrator = (Vibrator) getContext()
+                .getSystemService(
                     android.content.Context.VIBRATOR_SERVICE
                 );
-            }
 
             if (vibrator == null || !vibrator.hasVibrator()) {
-                call.reject("No vibrator available");
+                call.reject("Vibrator is not available.");
                 return;
             }
 
             if (Build.VERSION.SDK_INT >= 26) {
                 vibrator.vibrate(
-                    VibrationEffect.createWaveform(
-                        new long[]{0, 500, 200, 800},
-                        new int[]{0, 255, 0, 255},
-                        -1
+                    android.os.VibrationEffect.createOneShot(
+                        1000,
+                        android.os.VibrationEffect.DEFAULT_AMPLITUDE
                     )
                 );
             } else {
-                vibrator.vibrate(
-                    new long[]{0, 500, 200, 800}, -1
-                );
+                vibrator.vibrate(1000);
             }
 
             JSObject result = new JSObject();
