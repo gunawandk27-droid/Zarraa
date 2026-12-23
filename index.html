@@ -1,226 +1,346 @@
-
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#a855f7">
-<title>Together 💗</title>
+<meta name="theme-color" content="#39c6a5">
+<title>Together 💚</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
 <style>
-:root{--p:#ff6fae;--v:#8b5cf6;--ink:#38243f;--muted:#88758e}
+:root{
+ --p:#38bfa5;
+ --v:#55a9df;
+ --ink:#244b4a;
+ --muted:#789594;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(145deg,#fff0f7,#f1eaff 65%,#fff);color:var(--ink);min-height:100vh}
-.wrap{max-width:520px;margin:auto;padding:18px 15px 40px}
+body{
+ margin:0;
+ font-family:system-ui,sans-serif;
+ background:linear-gradient(145deg,#f1fff8,#eef7ff 60%,#fff);
+ color:var(--ink);
+ min-height:100vh;
+}
+.wrap{max-width:520px;margin:auto;padding:18px 15px 105px}
 .top{display:flex;justify-content:space-between;align-items:center;padding:10px 3px 18px}
-.brand{font-weight:850;font-size:25px;background:linear-gradient(90deg,#f45b9a,#8556e8);color:transparent;background-clip:text}
-.pill{font-size:12px;background:#ffffffb8;border:1px solid #f2d7ed;padding:7px 11px;border-radius:30px;color:#8c5795}
-.card{background:#ffffffdf;border:1px solid #f4d9ee;border-radius:22px;padding:19px;margin:12px 0;box-shadow:0 10px 30px #8e4c8d12}
+.brand{
+ font-weight:850;font-size:25px;
+ background:linear-gradient(90deg,#25b99a,#438fce);
+ color:transparent;background-clip:text
+}
+.pill{
+ font-size:12px;background:#ffffffc9;
+ border:1px solid #d5eee8;padding:7px 11px;
+ border-radius:30px;color:#438e91
+}
+.card{
+ background:#ffffffed;border:1px solid #dcefe9;
+ border-radius:22px;padding:19px;margin:12px 0;
+ box-shadow:0 10px 30px #438f8d12
+}
 h1{font-size:26px;margin:4px 0 8px}
 h2{font-size:18px;margin:0 0 12px}
 .muted{color:var(--muted);font-size:14px;line-height:1.5}
 .heart{font-size:42px;text-align:center;margin:5px 0}
-input{width:100%;padding:14px;border:1px solid #e9cde8;border-radius:13px;background:#fff;font-size:16px;color:var(--ink);margin:7px 0}
-button{border:0;border-radius:14px;padding:14px 16px;font-size:15px;font-weight:750;cursor:pointer;background:linear-gradient(100deg,var(--p),var(--v));color:white;width:100%;margin:6px 0;box-shadow:0 7px 16px #b65aa32b}
+input{
+ width:100%;padding:14px;border:1px solid #d6eae7;
+ border-radius:13px;background:#fff;font-size:16px;
+ color:var(--ink);margin:7px 0
+}
+button{
+ border:0;border-radius:14px;padding:14px 16px;
+ font-size:15px;font-weight:750;cursor:pointer;
+ background:linear-gradient(100deg,#39c6a5,#55a9df);
+ color:white;width:100%;margin:6px 0;
+ box-shadow:0 7px 16px #55a9df25
+}
 button:disabled{opacity:.55;cursor:not-allowed}
-button.alt{background:#fff;color:#8b4d9a;border:1px solid #e8cbe8;box-shadow:none}
-button.stop{background:#fff0f4;color:#c43b70;border:1px solid #ffd0e1;box-shadow:none}
+button.alt{
+ background:#fff;color:#318e87;
+ border:1px solid #cde8e2;box-shadow:none
+}
+button.stop{
+ background:#fff1ed;color:#d16b57;
+ border:1px solid #ffdbd1;box-shadow:none
+}
 .row{display:flex;gap:9px}
 .row>*{flex:1;min-width:0}
 .hidden{display:none!important}
-.code{font-size:25px;letter-spacing:5px;font-weight:850;text-align:center;color:#8b4dba;padding:13px;background:#fbf2ff;border:1px dashed #d7b3e9;border-radius:15px;user-select:all}
+.code{
+ font-size:25px;letter-spacing:5px;font-weight:850;
+ text-align:center;color:#278e86;padding:13px;
+ background:#effbf7;border:1px dashed #9bd8c9;
+ border-radius:15px;user-select:all
+}
 .person{display:flex;align-items:center;gap:12px}
-.avatar{width:45px;height:45px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffb0d0,#c5a4ff);font-size:23px}
-.status{font-size:12px;color:#8b7b90}
-#map{height:310px;border-radius:17px;overflow:hidden;background:#f5e9f7}
-.mapnote,.foot{font-size:12px;color:#a18ca4;margin-top:8px}
-.activity{padding:10px 0;border-bottom:1px solid #f3e4f0;font-size:14px}
-.notice{padding:12px;border-radius:13px;background:#fff5d9;color:#775a19;font-size:13px;line-height:1.45;margin:10px 0}
+.avatar{
+ width:45px;height:45px;border-radius:50%;
+ display:grid;place-items:center;
+ background:linear-gradient(135deg,#9debd1,#a9d9fa);
+ font-size:23px
+}
+.status{font-size:12px;color:#789594}
+#map{
+ height:310px;border-radius:17px;overflow:hidden;
+ background:#eef8f5
+}
+.mapnote,.foot{font-size:12px;color:#91aaa6;margin-top:8px}
+.activity{padding:10px 0;border-bottom:1px solid #e5f1ed;font-size:14px}
+.notice{
+ padding:12px;border-radius:13px;
+ background:#effaf6;color:#397f75;
+ font-size:13px;line-height:1.45;margin:10px 0
+}
 .foot{text-align:center;padding:18px 0}
-.history-meta{font-size:12px;color:#9a849f;margin:8px 0}
-.history-entry{padding:10px 0;border-bottom:1px solid #f3e4f0;font-size:13px;line-height:1.45}
+.history-meta{font-size:12px;color:#91aaa6;margin:8px 0}
+.history-entry{
+ padding:10px 0;border-bottom:1px solid #e5f1ed;
+ font-size:13px;line-height:1.45
+}
 .history-entry:last-child{border-bottom:0}
-.buzz-card{background:linear-gradient(145deg,#fff7fb,#f8f1ff);border:1px solid #f0d5ef}
+.buzz-card{
+ background:linear-gradient(145deg,#effbf7,#eff7ff);
+ border:1px solid #d7ece9
+}
 .buzz-heart{text-align:center;font-size:38px;margin:5px 0}
+
+/* TAB CONTENT */
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* BOTTOM NAVIGATION */
+.bottom-nav{
+ position:fixed;
+ bottom:0;left:50%;
+ transform:translateX(-50%);
+ z-index:1000;
+ display:grid;
+ grid-template-columns:repeat(6,minmax(0,1fr));
+ width:100%;max-width:520px;
+ padding:8px 4px calc(8px + env(safe-area-inset-bottom));
+ background:#ffffffed;
+ border-top:1px solid #dcefe9;
+ box-shadow:0 -5px 22px #438f8d12;
+ backdrop-filter:blur(14px)
+}
+.nav-btn{
+ background:transparent!important;
+ color:#8ba6a2!important;
+ box-shadow:none!important;
+ border:0!important;
+ border-radius:13px!important;
+ margin:0!important;
+ padding:7px 1px!important;
+ font-size:10px!important;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ min-width:0
+}
+.nav-btn .nav-icon{font-size:20px;line-height:1.2}
+.nav-btn.active{
+ color:#229b88!important;
+ background:#eaf9f3!important
+}
 </style>
 </head>
+
 <body>
 <div class="wrap">
+
 <div class="top">
-<div class="brand">💗 Together</div>
-<div class="pill">Our little space</div>
+ <div class="brand">💚 Together</div>
+ <div class="pill">Our little space</div>
 </div>
 
 <section id="login" class="card">
-<div class="heart">💞</div>
-<h1 style="text-align:center">Always together</h1>
-<p class="muted" style="text-align:center">Connect two accounts with a couple code. Location is shared only when the phone owner turns it on.</p>
-<label class="muted">Your nickname</label>
-<input id="nickname" maxlength="24" placeholder="Example: Love">
-<button id="createBtn">Create couple code</button>
-<div style="text-align:center;color:#a18ca4;font-size:13px;margin:8px">— or —</div>
-<label class="muted">Enter your partner's code</label>
-<input id="pairCode" maxlength="8" placeholder="8 characters" autocapitalize="characters">
-<button class="alt" id="joinBtn">Join your partner</button>
-<div id="loginMsg" class="muted" role="status"></div>
+ <div class="heart">💞</div>
+ <h1 style="text-align:center">Always together</h1>
+ <p class="muted" style="text-align:center">
+  Connect two accounts with a couple code.
+  Location is shared only when the phone owner turns it on.
+ </p>
+ <label class="muted">Your nickname</label>
+ <input id="nickname" maxlength="24" placeholder="Example: Love">
+ <button id="createBtn">Create couple code</button>
+ <div style="text-align:center;color:#91aaa6;font-size:13px;margin:8px">— or —</div>
+ <label class="muted">Enter your partner's code</label>
+ <input id="pairCode" maxlength="8" placeholder="8 characters" autocapitalize="characters">
+ <button class="alt" id="joinBtn">Join your partner</button>
+ <div id="loginMsg" class="muted" role="status"></div>
 </section>
 
 <main id="dashboard" class="hidden">
 
-<section class="card">
-<div class="row" style="align-items:center">
-<div>
-<div class="muted">Our space</div>
-<h1>You & Me 💕</h1>
-</div>
-<button id="leaveBtn" class="alt" style="max-width:105px;padding:10px">Leave</button>
-</div>
-<p class="muted">Share this code only with your partner.</p>
-<div id="roomCode" class="code"></div>
-<button id="copyBtn" class="alt">Copy couple code</button>
-<div id="members" style="display:grid;gap:12px;margin-top:15px"></div>
-</section>
-
-<section class="card">
-<h2>📍 Our locations</h2>
-<p class="muted">Location sharing is off by default. Tap the button on the phone that wants to share its location. Keep the app open and location permission enabled for updates.</p>
-<div class="row">
-<button id="startLoc">Share my location</button>
-<button id="stopLoc" class="stop">Stop sharing</button>
-</div>
-<div id="locStatus" class="notice">Location is not being shared.</div>
-<div id="map"></div>
-<div class="mapnote">OpenStreetMap. Locations are visible to members of this couple space.</div>
-</section>
-
- <!-- LOVE COUNTER -->
-<section class="card" style="text-align:center">
-  <h2>💗 Our Love Counter</h2>
-  <p class="muted">Every day with you is special ❤️</p>
-
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0">
-    <div class="notice">
-      <h2 id="loveYears">0</h2>
-      <small>Years</small>
-    </div>
-    <div class="notice">
-      <h2 id="loveMonths">0</h2>
-      <small>Months</small>
-    </div>
-    <div class="notice">
-      <h2 id="loveDays">0</h2>
-      <small>Days</small>
-    </div>
+<!-- HOME -->
+<section class="card tab-panel active" data-tab="home">
+ <div class="row" style="align-items:center">
+  <div>
+   <div class="muted">Our space</div>
+   <h1>You & Me 💕</h1>
   </div>
-
-  <div class="notice">
-    <h2 id="loveTotalDays">0</h2>
-    <small>Days Together 💕</small>
-  </div>
-
-  <p style="margin-top:18px">
-    🎉 Next Anniversary
-  </p>
-  <h2 id="loveCountdown">0 Days</h2>
-  <small id="loveAnniversaryDate" class="muted"></small>
+  <button id="leaveBtn" class="alt" style="max-width:105px;padding:10px">Leave</button>
+ </div>
+ <p class="muted">Share this code only with your partner.</p>
+ <div id="roomCode" class="code"></div>
+ <button id="copyBtn" class="alt">Copy couple code</button>
+ <div id="members" style="display:grid;gap:12px;margin-top:15px"></div>
 </section>
 
- 
-<!-- BATTERY SHARING -->
-<section class="card">
-  <h2 style="text-align:center">🔋 Battery Sharing</h2>
-  <p class="muted" style="text-align:center">
-    Stay connected with your partner's battery 💗
-  </p>
-
-  <div class="notice" style="margin-bottom:12px">
-    <h3>📱 Your Battery</h3>
-    <h2 id="myBattery">--%</h2>
-    <div id="myCharging" class="muted">Waiting for data...</div>
-  </div>
-
-  <div class="notice" style="margin-bottom:12px">
-    <h3>💗 Partner Battery</h3>
-    <h2 id="partnerBattery">--%</h2>
-    <div id="partnerCharging" class="muted">Waiting for partner...</div>
-    <small id="partnerBatteryUpdated">Not updated yet</small>
-  </div>
-
-  <button id="enableBattery">🔋 Enable Battery Sharing</button>
-  <button id="disableBattery" class="stop">Disable Battery Sharing</button>
-
-  <div id="batteryStatus" class="notice">
-    Battery sharing is disabled.
-  </div>
+<!-- LOCATION -->
+<section class="card tab-panel" data-tab="location">
+ <h2>📍 Our locations</h2>
+ <p class="muted">
+  Location sharing is off by default. Tap the button on the phone
+  that wants to share its location.
+ </p>
+ <div class="row">
+  <button id="startLoc">Share my location</button>
+  <button id="stopLoc" class="stop">Stop sharing</button>
+ </div>
+ <div id="locStatus" class="notice">Location is not being shared.</div>
+ <div id="map"></div>
+ <div class="mapnote">OpenStreetMap. Locations are visible to members of this couple space.</div>
 </section>
 
- 
-<!-- SHARED DRAWING -->
-<section class="card">
-  <h2 style="text-align:center">🎨 Shared Drawing</h2>
-  <p class="muted" style="text-align:center">
-    Draw together with your partner in real time 💗
-  </p>
+<!-- COUNT DAY -->
+<section class="card tab-panel" data-tab="count" style="text-align:center">
+ <h2>💚 Our Love Counter</h2>
+ <p class="muted">Every day with you is special ❤️</p>
 
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-    <input type="color" id="drawColor" value="#ff69a4"
-      style="width:55px;height:42px;padding:3px">
-    <input type="range" id="drawSize"
-      min="2" max="20" value="5" style="flex:1">
-    <button id="drawEraser" class="alt">Eraser</button>
-    <button id="drawClear" class="stop">Clear</button>
-  </div>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0">
+  <div class="notice"><h2 id="loveYears">0</h2><small>Years</small></div>
+  <div class="notice"><h2 id="loveMonths">0</h2><small>Months</small></div>
+  <div class="notice"><h2 id="loveDays">0</h2><small>Days</small></div>
+ </div>
 
-  <canvas id="sharedCanvas"
-    style="width:100%;height:300px;border:2px solid #ff9bc5;border-radius:14px;background:white;touch-action:none">
-  </canvas>
+ <div class="notice">
+  <h2 id="loveTotalDays">0</h2>
+  <small>Days Together 💕</small>
+ </div>
 
-  <div id="drawingStatus" class="notice">
-    Shared Drawing ready 💗
-  </div>
+ <p style="margin-top:18px">🎉 Next Anniversary</p>
+ <h2 id="loveCountdown">0 Days</h2>
+ <small id="loveAnniversaryDate" class="muted"></small>
 </section>
 
-<!-- BUZZ FEATURE -->
-<section class="card buzz-card">
-<div class="buzz-heart">💗</div>
-<h2 style="text-align:center">Couple Buzz</h2>
-<p class="muted" style="text-align:center">
-Send a little vibration to your partner's phone, even when Together is not open, while the Buzz service remains active.
-</p>
+<!-- BATTERY -->
+<section class="card tab-panel" data-tab="battery">
+ <h2 style="text-align:center">🔋 Battery Sharing</h2>
+ <p class="muted" style="text-align:center">
+  Stay connected with your partner's battery 💚
+ </p>
 
-<div class="row">
-<button id="enableBuzz">Enable Buzz</button>
-<button id="disableBuzz" class="stop">Disable Buzz</button>
-</div>
+ <div class="notice">
+  <h3>📱 Your Battery</h3>
+  <h2 id="myBattery">--%</h2>
+  <div id="myCharging" class="muted">Waiting for data...</div>
+ </div>
 
-<button id="sendBuzz">💗 Send Buzz to Partner</button>
+ <div class="notice">
+  <h3>💚 Partner Battery</h3>
+  <h2 id="partnerBattery">--%</h2>
+  <div id="partnerCharging" class="muted">Waiting for partner...</div>
+  <small id="partnerBatteryUpdated">Not updated yet</small>
+ </div>
 
-<button id="testVibration" class="alt">📳 Test Direct Vibration</button>
-
-<div id="buzzStatus" class="notice">
-Buzz receiving is not enabled on this phone.
-</div>
+ <button id="enableBattery">🔋 Enable Battery Sharing</button>
+ <button id="disableBattery" class="stop">Disable Battery Sharing</button>
+ <div id="batteryStatus" class="notice">Battery sharing is disabled.</div>
 </section>
 
-<section class="card">
-<h2>🕒 Location history (24 hours)</h2>
-<p class="muted">Location and route history are saved at a target interval of 10 seconds while sharing is active and this app is running.</p>
-<div class="history-meta">History older than 24 hours is hidden. Older data is deleted when the app is active and saves a new location. Only the 2 newest history entries are shown here.</div>
-<div id="historyList" class="muted">No travel history yet.</div>
+<!-- DRAWING -->
+<section class="card tab-panel" data-tab="drawing">
+ <h2 style="text-align:center">🎨 Shared Drawing</h2>
+ <p class="muted" style="text-align:center">
+  Draw together with your partner in real time 💚
+ </p>
+
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+  <input type="color" id="drawColor" value="#38bfa5" style="width:55px;height:42px;padding:3px">
+  <input type="range" id="drawSize" min="2" max="20" value="5" style="flex:1">
+  <button id="drawEraser" class="alt">Eraser</button>
+  <button id="drawClear" class="stop">Clear</button>
+ </div>
+
+ <canvas id="sharedCanvas" style="width:100%;height:300px;border:2px solid #9bd8c9;border-radius:14px;background:white;touch-action:none"></canvas>
+ <div id="drawingStatus" class="notice">Shared Drawing ready 💚</div>
 </section>
 
-<section class="card">
-<h2>💌 Couple activity</h2>
-<div id="activities" class="muted">No activity yet.</div>
+<!-- VIBRATION -->
+<section class="card buzz-card tab-panel" data-tab="vibration">
+ <div class="buzz-heart">💚</div>
+ <h2 style="text-align:center">Couple Buzz</h2>
+ <p class="muted" style="text-align:center">
+  Send a little vibration to your partner's phone, even when Together
+  is not open, while the Buzz service remains active.
+ </p>
+
+ <div class="row">
+  <button id="enableBuzz">Enable Buzz</button>
+  <button id="disableBuzz" class="stop">Disable Buzz</button>
+ </div>
+
+ <button id="sendBuzz">💚 Send Buzz to Partner</button>
+ <button id="testVibration" class="alt">📳 Test Direct Vibration</button>
+ <div id="buzzStatus" class="notice">Buzz receiving is not enabled on this phone.</div>
 </section>
 
-<div class="foot">Made with 💓 by Zarr for Raa</div>
+<!-- LOCATION HISTORY -->
+<section class="card tab-panel" data-tab="location">
+ <h2>🕒 Location history (24 hours)</h2>
+ <p class="muted">
+  Location and route history are saved at a target interval of
+  10 seconds while sharing is active and this app is running.
+ </p>
+ <div class="history-meta">
+  History older than 24 hours is hidden. Older data is deleted when
+  the app is active and saves a new location. Only the 2 newest
+  history entries are shown here.
+ </div>
+ <div id="historyList" class="muted">No travel history yet.</div>
+</section>
+
+<!-- HOME ACTIVITY -->
+<section class="card tab-panel active" data-tab="home">
+ <h2>💌 Couple activity</h2>
+ <div id="activities" class="muted">No activity yet.</div>
+</section>
+
+<div class="foot">Made with 💚 by Zarr for Raa</div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+ <button class="nav-btn active" data-target="home">
+  <span class="nav-icon">🏠</span>Home
+ </button>
+ <button class="nav-btn" data-target="count">
+  <span class="nav-icon">💚</span>Count Day
+ </button>
+ <button class="nav-btn" data-target="battery">
+  <span class="nav-icon">🔋</span>Battery
+ </button>
+ <button class="nav-btn" data-target="location">
+  <span class="nav-icon">📍</span>Location
+ </button>
+ <button class="nav-btn" data-target="drawing">
+  <span class="nav-icon">🎨</span>Drawing
+ </button>
+ <button class="nav-btn" data-target="vibration">
+  <span class="nav-icon">📳</span>Vibration
+ </button>
+</nav>
+
 </main>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{registerPlugin}from"https://esm.sh/@capacitor/core@7.4.3";
 import{getAuth,signInAnonymously,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getDatabase,ref,get,set,onValue,onChildAdded,push,remove}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -296,7 +416,6 @@ async function activity(text){
  }
 }
 
-/* Save one latest GPS fix to live location and history. */
 async function recordLocation(lat,lng){
  if(!room||!user||savingLocation)return;
  savingLocation=true;
@@ -352,9 +471,9 @@ function ensureMap(){
 function dashboard(){
  $("login").classList.add("hidden");
  $("dashboard").classList.remove("hidden");
- $("roomCode").textContent=room;
  setup();
  syncNativeTracking();
+
  setTimeout(()=>{
   if(map)map.invalidateSize();
  },250);
@@ -391,7 +510,7 @@ function setup(){
 
    const a=document.createElement("div");
    a.className="avatar";
-   a.textContent=id===user.uid?"💗":"💜";
+   a.textContent=id===user.uid?"💚":"💙";
 
    const n=document.createElement("div");
    const b=document.createElement("strong");
@@ -480,7 +599,7 @@ function setup(){
   Object.entries(byUser).forEach(([uid,arr])=>{
    if(arr.length>1){
     routeLines[uid]=L.polyline(arr.map(p=>[p.lat,p.lng]),{
-     color:uid===user.uid?"#d946a6":"#8b5cf6",
+     color:uid===user.uid?"#20ad91":"#55a9df",
      weight:5,
      opacity:.8
     }).addTo(map);
@@ -500,7 +619,7 @@ function setup(){
   $("activities").prepend(d);
 
   if(!first&&a.by!==user.uid&&"Notification"in window&&Notification.permission==="granted"){
-   new Notification("Together 💗",{body:a.text||"New activity"});
+   new Notification("Together 💚",{body:a.text||"New activity"});
   }
  }));
 
@@ -593,7 +712,7 @@ $("joinBtn").addEventListener("click",join);
 $("copyBtn").onclick=async()=>{
  try{
   await navigator.clipboard.writeText(room);
-  $("copyBtn").textContent="Code copied 💗";
+  $("copyBtn").textContent="Code copied 💚";
  }catch{
   $("copyBtn").textContent="Long-press the code to copy it";
  }
@@ -681,272 +800,268 @@ $("startLoc").onclick=async()=>{
  });
 };
 
-/* =========================
+ /* =========================
    LOVE COUNTER
 ========================= */
 
-function updateLoveCounter() {
-    const start = new Date(2025, 7, 17);
-    const today = new Date();
+function updateLoveCounter(){
+ const start=new Date(2025,7,17);
+ const today=new Date();
 
-    const startDay = new Date(
-        start.getFullYear(),
-        start.getMonth(),
-        start.getDate()
-    );
+ const startDay=new Date(
+  start.getFullYear(),start.getMonth(),start.getDate()
+ );
 
-    const todayDay = new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        today.getDate()
-    );
+ const todayDay=new Date(
+  today.getFullYear(),today.getMonth(),today.getDate()
+ );
 
-    if (todayDay < startDay) return;
+ if(todayDay<startDay)return;
 
-    let years = today.getFullYear() - start.getFullYear();
-    let months = today.getMonth() - start.getMonth();
-    let days = today.getDate() - start.getDate();
+ let years=today.getFullYear()-start.getFullYear();
+ let months=today.getMonth()-start.getMonth();
+ let days=today.getDate()-start.getDate();
 
-    if (days < 0) {
-        months--;
-        const previousMonth = new Date(
-            today.getFullYear(),
-            today.getMonth(),
-            0
-        );
-        days += previousMonth.getDate();
-    }
+ if(days<0){
+  months--;
+  const previousMonth=new Date(
+   today.getFullYear(),today.getMonth(),0
+  );
+  days+=previousMonth.getDate();
+ }
 
-    if (months < 0) {
-        years--;
-        months += 12;
-    }
+ if(months<0){
+  years--;
+  months+=12;
+ }
 
-    const totalDays = Math.floor(
-        (todayDay - startDay) / 86400000
-    );
+ const totalDays=Math.floor(
+  (todayDay-startDay)/86400000
+ );
 
-    let nextYear = today.getFullYear();
+ let nextYear=today.getFullYear();
+ let anniversary=new Date(nextYear,7,17);
 
-    let anniversary = new Date(nextYear, 7, 17);
+ if(todayDay>=anniversary){
+  nextYear++;
+  anniversary=new Date(nextYear,7,17);
+ }
 
-    if (todayDay >= anniversary) {
-        nextYear++;
-        anniversary = new Date(nextYear, 7, 17);
-    }
+ const countdown=Math.round(
+  (anniversary-todayDay)/86400000
+ );
 
-    const countdown = Math.round(
-        (anniversary - todayDay) / 86400000
-    );
+ $("loveYears").textContent=years;
+ $("loveMonths").textContent=months;
+ $("loveDays").textContent=days;
+ $("loveTotalDays").textContent=totalDays;
+ $("loveCountdown").textContent=countdown+" Days";
 
-    $("loveYears").textContent = years;
-    $("loveMonths").textContent = months;
-    $("loveDays").textContent = days;
-    $("loveTotalDays").textContent = totalDays;
-    $("loveCountdown").textContent =
-        countdown + " Days";
-
-    $("loveAnniversaryDate").textContent =
-        anniversary.toLocaleDateString("en-US", {
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        });
+ $("loveAnniversaryDate").textContent=
+  anniversary.toLocaleDateString("en-US",{
+   day:"numeric",
+   month:"long",
+   year:"numeric"
+  });
 }
 
 updateLoveCounter();
-setInterval(updateLoveCounter, 60000);
- 
+setInterval(updateLoveCounter,60000);
+
+
 /* =========================
    SHARED DRAWING
 ========================= */
 
-let drawingCanvas = $("sharedCanvas");
-let drawingCtx = drawingCanvas.getContext("2d");
-let currentStroke = null;
-let currentStrokeRef = null;
-let lastDrawingSync = 0;
-let drawingStrokes = {};
+let drawingCanvas=$("sharedCanvas");
+let drawingCtx=drawingCanvas.getContext("2d");
+let currentStroke=null;
+let currentStrokeRef=null;
+let lastDrawingSync=0;
+let drawingStrokes={};
 
-function resizeDrawingCanvas() {
-    const rect = drawingCanvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
+function resizeDrawingCanvas(){
+ const rect=drawingCanvas.getBoundingClientRect();
+ if(!rect.width)return;
 
-    drawingCanvas.width = rect.width * dpr;
-    drawingCanvas.height = rect.height * dpr;
+ const dpr=window.devicePixelRatio||1;
 
-    drawingCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    renderSharedDrawing();
+ drawingCanvas.width=rect.width*dpr;
+ drawingCanvas.height=rect.height*dpr;
+
+ drawingCtx.setTransform(dpr,0,0,dpr,0,0);
+ renderSharedDrawing();
 }
 
-function renderSharedDrawing() {
-    if (!drawingCtx) return;
+function renderSharedDrawing(){
+ if(!drawingCtx)return;
 
-    const rect = drawingCanvas.getBoundingClientRect();
+ const rect=drawingCanvas.getBoundingClientRect();
+ if(!rect.width)return;
 
-    drawingCtx.clearRect(0, 0, rect.width, rect.height);
-    drawingCtx.fillStyle = "#ffffff";
-    drawingCtx.fillRect(0, 0, rect.width, rect.height);
+ drawingCtx.clearRect(0,0,rect.width,rect.height);
+ drawingCtx.fillStyle="#ffffff";
+ drawingCtx.fillRect(0,0,rect.width,rect.height);
 
-    Object.values(drawingStrokes).forEach(stroke => {
-        if (!stroke || !Array.isArray(stroke.points)) return;
+ Object.values(drawingStrokes).forEach(stroke=>{
+  if(!stroke||!Array.isArray(stroke.points))return;
 
-        const points = stroke.points;
-        if (!points.length) return;
+  const points=stroke.points;
+  if(!points.length)return;
 
-        drawingCtx.beginPath();
-        drawingCtx.strokeStyle = stroke.color || "#ff69a4";
-        drawingCtx.lineWidth = stroke.size || 5;
-        drawingCtx.lineCap = "round";
-        drawingCtx.lineJoin = "round";
+  drawingCtx.beginPath();
+  drawingCtx.strokeStyle=stroke.color||"#38bfa5";
+  drawingCtx.lineWidth=stroke.size||5;
+  drawingCtx.lineCap="round";
+  drawingCtx.lineJoin="round";
 
-        points.forEach((point, index) => {
-            const x = point.x * rect.width;
-            const y = point.y * rect.height;
+  points.forEach((point,index)=>{
+   const x=point.x*rect.width;
+   const y=point.y*rect.height;
 
-            if (index === 0) {
-                drawingCtx.moveTo(x, y);
-            } else {
-                drawingCtx.lineTo(x, y);
-            }
-        });
+   if(index===0){
+    drawingCtx.moveTo(x,y);
+   }else{
+    drawingCtx.lineTo(x,y);
+   }
+  });
 
-        drawingCtx.stroke();
-    });
+  drawingCtx.stroke();
+ });
 }
 
-function startSharedDrawing() {
-    if (!room || !user) return;
+function startSharedDrawing(){
+ if(!room||!user)return;
 
-    const drawingRef = ref(
-        db,
-        `rooms/${room}/sharedDrawing`
-    );
+ const drawingRef=ref(
+  db,`rooms/${room}/sharedDrawing`
+ );
 
-    offs.push(onValue(drawingRef, snapshot => {
-        drawingStrokes = snapshot.val() || {};
-        renderSharedDrawing();
-        $("drawingStatus").textContent =
-            "💗 Connected! Drawing is shared with your partner.";
-    }));
+ offs.push(onValue(drawingRef,snapshot=>{
+  drawingStrokes=snapshot.val()||{};
+  renderSharedDrawing();
 
-    if (drawingCanvas.dataset.bound === "true") return;
+  $("drawingStatus").textContent=
+   "💚 Connected! Drawing is shared with your partner.";
+ }));
 
-    drawingCanvas.dataset.bound = "true";
+ if(drawingCanvas.dataset.bound==="true")return;
 
-    resizeDrawingCanvas();
+ drawingCanvas.dataset.bound="true";
 
-    window.addEventListener("resize", resizeDrawingCanvas);
+ resizeDrawingCanvas();
+ window.addEventListener("resize",resizeDrawingCanvas);
 
-    drawingCanvas.addEventListener("pointerdown", event => {
-        if (!room || !user) return;
+ drawingCanvas.addEventListener("pointerdown",event=>{
+  if(!room||!user)return;
 
-        event.preventDefault();
+  event.preventDefault();
 
-        const rect = drawingCanvas.getBoundingClientRect();
+  const rect=drawingCanvas.getBoundingClientRect();
+  if(!rect.width)return;
 
-        currentStroke = {
-            color: $("drawEraser").dataset.active === "true"
-                ? "#ffffff"
-                : $("drawColor").value,
-            size: Number($("drawSize").value),
-            points: [{
-                x: (event.clientX - rect.left) / rect.width,
-                y: (event.clientY - rect.top) / rect.height
-            }]
-        };
+  currentStroke={
+   color:$("drawEraser").dataset.active==="true"
+    ?"#ffffff"
+    :$("drawColor").value,
+   size:Number($("drawSize").value),
+   points:[{
+    x:(event.clientX-rect.left)/rect.width,
+    y:(event.clientY-rect.top)/rect.height
+   }]
+  };
 
-        currentStrokeRef = push(
-            ref(db, `rooms/${room}/sharedDrawing`)
-        );
+  currentStrokeRef=push(
+   ref(db,`rooms/${room}/sharedDrawing`)
+  );
 
-        lastDrawingSync = 0;
+  lastDrawingSync=0;
 
-        drawingCanvas.setPointerCapture(event.pointerId);
+  drawingCanvas.setPointerCapture(event.pointerId);
+  set(currentStrokeRef,currentStroke);
+ });
 
-        set(currentStrokeRef, currentStroke);
-    });
+ drawingCanvas.addEventListener("pointermove",event=>{
+  if(!currentStroke||!currentStrokeRef)return;
 
-    drawingCanvas.addEventListener("pointermove", event => {
-        if (!currentStroke || !currentStrokeRef) return;
+  event.preventDefault();
 
-        event.preventDefault();
+  const rect=drawingCanvas.getBoundingClientRect();
 
-        const rect = drawingCanvas.getBoundingClientRect();
+  currentStroke.points.push({
+   x:Math.max(0,Math.min(1,
+    (event.clientX-rect.left)/rect.width
+   )),
+   y:Math.max(0,Math.min(1,
+    (event.clientY-rect.top)/rect.height
+   ))
+  });
 
-        currentStroke.points.push({
-            x: Math.max(0, Math.min(1,
-                (event.clientX - rect.left) / rect.width
-            )),
-            y: Math.max(0, Math.min(1,
-                (event.clientY - rect.top) / rect.height
-            ))
-        });
+  const now=Date.now();
 
-        const now = Date.now();
+  if(now-lastDrawingSync>=100){
+   lastDrawingSync=now;
+   set(currentStrokeRef,currentStroke);
+  }
 
-        if (now - lastDrawingSync >= 100) {
-            lastDrawingSync = now;
-            set(currentStrokeRef, currentStroke);
-        }
+  renderSharedDrawing();
+ });
 
-        renderSharedDrawing();
-    });
+ async function finishDrawing(){
+  if(!currentStroke||!currentStrokeRef)return;
 
-    async function finishDrawing() {
-        if (!currentStroke || !currentStrokeRef) return;
+  const finalRef=currentStrokeRef;
+  const finalStroke=currentStroke;
 
-        const finalRef = currentStrokeRef;
-        const finalStroke = currentStroke;
+  currentStroke=null;
+  currentStrokeRef=null;
 
-        currentStroke = null;
-        currentStrokeRef = null;
+  try{
+   await set(finalRef,finalStroke);
+  }catch(error){
+   $("drawingStatus").textContent=
+    "Could not save drawing: "+error.message;
+  }
+ }
 
-        try {
-            await set(finalRef, finalStroke);
-        } catch (error) {
-            $("drawingStatus").textContent =
-                "Could not save drawing: " + error.message;
-        }
-    }
+ drawingCanvas.addEventListener("pointerup",finishDrawing);
+ drawingCanvas.addEventListener("pointercancel",finishDrawing);
 
-    drawingCanvas.addEventListener("pointerup", finishDrawing);
-    drawingCanvas.addEventListener("pointercancel", finishDrawing);
+ $("drawEraser").onclick=()=>{
+  const active=$("drawEraser").dataset.active!=="true";
 
-    $("drawEraser").onclick = () => {
-        const active =
-            $("drawEraser").dataset.active !== "true";
+  $("drawEraser").dataset.active=
+   active?"true":"false";
 
-        $("drawEraser").dataset.active = active ? "true" : "false";
+  $("drawEraser").textContent=
+   active?"Eraser ON":"Eraser";
 
-        $("drawEraser").textContent =
-            active ? "Eraser ON" : "Eraser";
+  $("drawingStatus").textContent=
+   active?"Eraser selected.":"Drawing mode selected.";
+ };
 
-        $("drawingStatus").textContent =
-            active ? "Eraser selected." : "Drawing mode selected.";
-    };
+ $("drawColor").oninput=()=>{
+  $("drawEraser").dataset.active="false";
+  $("drawEraser").textContent="Eraser";
+ };
 
-    $("drawColor").oninput = () => {
-        $("drawEraser").dataset.active = "false";
-        $("drawEraser").textContent = "Eraser";
-    };
+ $("drawClear").onclick=async()=>{
+  if(!room||!user)return;
 
-    $("drawClear").onclick = async () => {
-        if (!room || !user) return;
+  if(!confirm("Clear the shared drawing for both phones?")){
+   return;
+  }
 
-        if (!confirm("Clear the shared drawing for both phones?")) {
-            return;
-        }
+  try{
+   await remove(drawingRef);
 
-        try {
-            await remove(drawingRef);
-            $("drawingStatus").textContent =
-                "Canvas cleared for both of you 💗";
-        } catch (error) {
-            $("drawingStatus").textContent =
-                "Could not clear canvas: " + error.message;
-        }
-    };
+   $("drawingStatus").textContent=
+    "Canvas cleared for both of you 💚";
+  }catch(error){
+   $("drawingStatus").textContent=
+    "Could not clear canvas: "+error.message;
+  }
+ };
 }
 
 
@@ -954,113 +1069,115 @@ function startSharedDrawing() {
    BATTERY SHARING
 ========================= */
 
-function startBatteryListener() {
-    if (!room || !user) return;
+function startBatteryListener(){
+ if(!room||!user)return;
 
-    const batteryRef = ref(db, `rooms/${room}/battery`);
+ const batteryRef=ref(db,`rooms/${room}/battery`);
 
-    offs.push(onValue(batteryRef, snapshot => {
-        const data = snapshot.val() || {};
+ offs.push(onValue(batteryRef,snapshot=>{
+  const data=snapshot.val()||{};
+  const myData=data[user.uid];
 
-        const myData = data[user.uid];
+  if(myData&&myData.sharing!==false){
+   $("myBattery").textContent=
+    (myData.level??"--")+"%";
 
-        if (myData && myData.sharing !== false) {
-            $("myBattery").textContent =
-                (myData.level ?? "--") + "%";
+   $("myCharging").textContent=
+    myData.charging?"⚡ Charging":"Not charging";
+  }else{
+   $("myBattery").textContent="--%";
+   $("myCharging").textContent=
+    "Battery sharing disabled";
+  }
 
-            $("myCharging").textContent =
-                myData.charging ? "⚡ Charging" : "Not charging";
-        } else {
-            $("myBattery").textContent = "--%";
-            $("myCharging").textContent = "Battery sharing disabled";
-        }
+  const partner=Object.entries(data).find(
+   ([uid,value])=>
+    uid!==user.uid&&value&&value.sharing===true
+  );
 
-        const partner = Object.entries(data).find(
-            ([uid, value]) =>
-                uid !== user.uid && value && value.sharing === true
-        );
+  if(partner){
+   const battery=partner[1];
 
-        if (partner) {
-            const battery = partner[1];
+   $("partnerBattery").textContent=
+    (battery.level??"--")+"%";
 
-            $("partnerBattery").textContent =
-                (battery.level ?? "--") + "%";
+   $("partnerCharging").textContent=
+    battery.charging?"⚡ Charging":"Not charging";
 
-            $("partnerCharging").textContent =
-                battery.charging ? "⚡ Charging" : "Not charging";
+   $("partnerBatteryUpdated").textContent=
+    "Updated: "+
+    new Date(battery.updatedAt).toLocaleTimeString();
+  }else{
+   $("partnerBattery").textContent="--%";
+   $("partnerCharging").textContent=
+    "Partner battery sharing is disabled";
 
-            $("partnerBatteryUpdated").textContent =
-                "Updated: " +
-                new Date(battery.updatedAt).toLocaleTimeString();
-        } else {
-            $("partnerBattery").textContent = "--%";
-            $("partnerCharging").textContent =
-                "Partner battery sharing is disabled";
-            $("partnerBatteryUpdated").textContent =
-                "Waiting for partner...";
-        }
-    }));
+   $("partnerBatteryUpdated").textContent=
+    "Waiting for partner...";
+  }
+ }));
 }
 
 // Enable Battery Sharing
-$("enableBattery").onclick = async () => {
-    if (!room || !user) {
-        $("batteryStatus").textContent =
-            "Please connect to your couple space first.";
-        return;
-    }
+$("enableBattery").onclick=async()=>{
+ if(!room||!user){
+  $("batteryStatus").textContent=
+   "Please connect to your couple space first.";
+  return;
+ }
 
-    const btn = $("enableBattery");
-    btn.disabled = true;
-    $("batteryStatus").textContent =
-        "Starting Battery Sharing...";
+ const btn=$("enableBattery");
+ btn.disabled=true;
 
-    try {
-        const current = auth.currentUser;
+ $("batteryStatus").textContent=
+  "Starting Battery Sharing...";
 
-        if (!current) {
-            throw new Error("Account is not connected.");
-        }
+ try{
+  const current=auth.currentUser;
 
-        if (!current.refreshToken) {
-            throw new Error("Could not obtain Firebase session token.");
-        }
+  if(!current){
+   throw new Error("Account is not connected.");
+  }
 
-        await TogetherLocation.startBattery({
-            apiKey: firebaseConfig.apiKey,
-            databaseURL: firebaseConfig.databaseURL,
-            room: room,
-            uid: user.uid,
-            idToken: await current.getIdToken(true),
-            refreshToken: current.refreshToken
-        });
+  if(!current.refreshToken){
+   throw new Error("Could not obtain Firebase session token.");
+  }
 
-        $("batteryStatus").textContent =
-            "🔋 Battery Sharing is active!";
+  await TogetherLocation.startBattery({
+   apiKey:firebaseConfig.apiKey,
+   databaseURL:firebaseConfig.databaseURL,
+   room:room,
+   uid:user.uid,
+   idToken:await current.getIdToken(true),
+   refreshToken:current.refreshToken
+  });
 
-    } catch (error) {
-        $("batteryStatus").textContent =
-            "Could not enable Battery Sharing: " + error.message;
-    } finally {
-        btn.disabled = false;
-    }
+  $("batteryStatus").textContent=
+   "🔋 Battery Sharing is active!";
+
+ }catch(error){
+  $("batteryStatus").textContent=
+   "Could not enable Battery Sharing: "+error.message;
+ }finally{
+  btn.disabled=false;
+ }
 };
 
 // Disable Battery Sharing
-$("disableBattery").onclick = async () => {
-    try {
-        await TogetherLocation.stopBattery();
+$("disableBattery").onclick=async()=>{
+ try{
+  await TogetherLocation.stopBattery();
 
-        $("batteryStatus").textContent =
-            "Battery Sharing disabled.";
+  $("batteryStatus").textContent=
+   "Battery Sharing disabled.";
 
-        $("myBattery").textContent = "--%";
-        $("myCharging").textContent = "Sharing disabled";
+  $("myBattery").textContent="--%";
+  $("myCharging").textContent="Sharing disabled";
 
-    } catch (error) {
-        $("batteryStatus").textContent =
-            "Could not disable Battery Sharing: " + error.message;
-    }
+ }catch(error){
+  $("batteryStatus").textContent=
+   "Could not disable Battery Sharing: "+error.message;
+ }
 };
 
 
@@ -1071,16 +1188,20 @@ $("disableBattery").onclick = async () => {
 // Enable Buzz receiving
 $("enableBuzz").onclick=async()=>{
  if(!room||!user){
-  $("buzzStatus").textContent="Please connect to your couple space first.";
+  $("buzzStatus").textContent=
+   "Please connect to your couple space first.";
   return;
  }
 
  const btn=$("enableBuzz");
  btn.disabled=true;
- $("buzzStatus").textContent="Starting Buzz service...";
+
+ $("buzzStatus").textContent=
+  "Starting Buzz service...";
 
  try{
   const current=auth.currentUser;
+
   if(!current)throw new Error("Account is not connected.");
   if(!current.refreshToken)throw new Error("Could not obtain Firebase session token.");
 
@@ -1094,9 +1215,12 @@ $("enableBuzz").onclick=async()=>{
    refreshToken:current.refreshToken
   });
 
-  $("buzzStatus").textContent="💗 Buzz receiving is enabled on this phone.";
+  $("buzzStatus").textContent=
+   "💚 Buzz receiving is enabled on this phone.";
+
  }catch(e){
-  $("buzzStatus").textContent="Could not enable Buzz: "+(e.message||e);
+  $("buzzStatus").textContent=
+   "Could not enable Buzz: "+(e.message||e);
  }finally{
   btn.disabled=false;
  }
@@ -1106,18 +1230,23 @@ $("enableBuzz").onclick=async()=>{
 $("testVibration").onclick=async()=>{
  const btn=$("testVibration");
  btn.disabled=true;
- $("buzzStatus").textContent="Testing direct vibration...";
+
+ $("buzzStatus").textContent=
+  "Testing direct vibration...";
 
  try{
   const result=await TogetherLocation.testVibration();
 
   if(result.success){
-   $("buzzStatus").textContent="📳 Direct vibration command sent!";
+   $("buzzStatus").textContent=
+    "📳 Direct vibration command sent!";
   }else{
-   $("buzzStatus").textContent="Vibration test failed.";
+   $("buzzStatus").textContent=
+    "Vibration test failed.";
   }
  }catch(e){
-  $("buzzStatus").textContent="Vibration error: "+(e.message||e);
+  $("buzzStatus").textContent=
+   "Vibration error: "+(e.message||e);
  }finally{
   btn.disabled=false;
  }
@@ -1127,13 +1256,18 @@ $("testVibration").onclick=async()=>{
 $("disableBuzz").onclick=async()=>{
  const btn=$("disableBuzz");
  btn.disabled=true;
- $("buzzStatus").textContent="Stopping Buzz service...";
+
+ $("buzzStatus").textContent=
+  "Stopping Buzz service...";
 
  try{
   await TogetherLocation.stopBuzz();
-  $("buzzStatus").textContent="Buzz receiving has been disabled on this phone.";
+
+  $("buzzStatus").textContent=
+   "Buzz receiving has been disabled on this phone.";
  }catch(e){
-  $("buzzStatus").textContent="Could not disable Buzz: "+(e.message||e);
+  $("buzzStatus").textContent=
+   "Could not disable Buzz: "+(e.message||e);
  }finally{
   btn.disabled=false;
  }
@@ -1142,17 +1276,20 @@ $("disableBuzz").onclick=async()=>{
 // Send Buzz to partner
 $("sendBuzz").onclick=async()=>{
  if(!room||!user){
-  $("buzzStatus").textContent="Please connect to your couple space first.";
+  $("buzzStatus").textContent=
+   "Please connect to your couple space first.";
   return;
  }
 
  if(!partnerUid){
-  $("buzzStatus").textContent="Your partner has not joined this space yet.";
+  $("buzzStatus").textContent=
+   "Your partner has not joined this space yet.";
   return;
  }
 
  const btn=$("sendBuzz");
  btn.disabled=true;
+
  $("buzzStatus").textContent="Sending Buzz...";
 
  try{
@@ -1165,82 +1302,130 @@ $("sendBuzz").onclick=async()=>{
    }
   );
 
-  $("buzzStatus").textContent="💗 Buzz sent to your partner!";
+  $("buzzStatus").textContent=
+   "💚 Buzz sent to your partner!";
+
  }catch(e){
-  $("buzzStatus").textContent="Could not send Buzz: "+(e.message||e);
+  $("buzzStatus").textContent=
+   "Could not send Buzz: "+(e.message||e);
  }finally{
   btn.disabled=false;
  }
 };
 
+
+/* =========================
+   LEAVE COUPLE SPACE
+========================= */
+
 $("leaveBtn").onclick=()=>{
  if(!confirm("Leave this space on this phone?"))return;
 
  stop();
+
  localStorage.removeItem("together_room");
  localStorage.removeItem("together_name");
 
  room=null;
  partnerUid=null;
+
  cleanup();
 
  $("dashboard").classList.add("hidden");
-   if(map){
-    map.remove();
-    map=null;
-    markers={};
-    routeLines={};
-  }
 
-  $("login").classList.remove("hidden");
-  $("nickname").value=nickname;
-  $("pairCode").value="";
-  $("loginMsg").textContent="You have left the couple space.";
+ if(map){
+  map.remove();
+  map=null;
+  markers={};
+  routeLines={};
+ }
+
+ $("login").classList.remove("hidden");
+ $("nickname").value=nickname;
+ $("pairCode").value="";
+ $("loginMsg").textContent=
+  "You have left the couple space.";
 };
 
+
+/* =========================
+   FIREBASE AUTHENTICATION
+========================= */
+
 async function init(){
-  try{
-    await signInAnonymously(auth);
-  }catch(e){
-    say("Firebase connection failed: "+(e.code||e.message));
-  }
+ try{
+  await signInAnonymously(auth);
+ }catch(e){
+  say("Firebase connection failed: "+(e.code||e.message));
+ }
 }
 
 onAuthStateChanged(auth,async currentUser=>{
-  user=currentUser;
+ user=currentUser;
 
-  if(!user)return;
+ if(!user)return;
 
-  const savedRoom=localStorage.getItem("together_room");
-  const savedName=localStorage.getItem("together_name");
+ const savedRoom=localStorage.getItem("together_room");
+ const savedName=localStorage.getItem("together_name");
 
-  if(savedName){
-    nickname=savedName;
-    $("nickname").value=savedName;
+ if(savedName){
+  nickname=savedName;
+  $("nickname").value=savedName;
+ }
+
+ if(savedRoom){
+  try{
+   const member=await get(
+    ref(db,`rooms/${savedRoom}/members/${user.uid}`)
+   );
+
+   if(member.exists()){
+    room=savedRoom;
+    nickname=member.val().name||nickname;
+    dashboard();
+    return;
+   }
+  }catch(e){
+   console.warn("Could not restore couple space:",e);
   }
+ }
 
-  if(savedRoom){
-    try{
-      const member=await get(
-        ref(db,`rooms/${savedRoom}/members/${user.uid}`)
-      );
-
-      if(member.exists()){
-        room=savedRoom;
-        nickname=member.val().name||nickname;
-        dashboard();
-        return;
-      }
-    }catch(e){
-      console.warn("Could not restore couple space:",e);
-    }
-  }
-
-  say("Account connected. You can create a code.");
+ say("Account connected. You can create a code.");
 });
 
 init();
+
+
+/* =========================
+   SIX TAB NAVIGATION
+========================= */
+
+document.querySelectorAll(".nav-btn").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  const target=btn.dataset.target;
+
+  document.querySelectorAll(".nav-btn").forEach(b=>{
+   b.classList.toggle("active",b===btn);
+  });
+
+  document.querySelectorAll(".tab-panel").forEach(panel=>{
+   panel.classList.toggle(
+    "active",
+    panel.dataset.tab===target
+   );
+  });
+
+  if(target==="location"&&map){
+   setTimeout(()=>map.invalidateSize(),200);
+  }
+
+  if(target==="drawing"){
+   setTimeout(resizeDrawingCanvas,150);
+  }
+
+  window.scrollTo({top:0,behavior:"smooth"});
+ });
+});
 </script>
 </body>
 </html>
- 
