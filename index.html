@@ -107,7 +107,8 @@ Send a little vibration to your partner's phone, even when Together is not open,
 </div>
 
 <button id="sendBuzz">💗 Send Buzz to Partner</button>
-
+<button id="testVibration" class="alt">📳 Test Direct Vibration</button>
+ 
 <div id="buzzStatus" class="notice">
 Buzz receiving is not enabled on this phone.
 </div>
@@ -745,6 +746,28 @@ onAuthStateChanged(auth,async currentUser=>{
   say("Account connected. You can create a code.");
 });
 
+// Test direct vibration without notification
+$("testVibration").onclick=async()=>{
+ const btn=$("testVibration");
+ btn.disabled=true;
+ $("buzzStatus").textContent="Testing direct vibration...";
+
+ try{
+  const result=await TogetherLocation.testVibration();
+
+  if(result.success){
+   $("buzzStatus").textContent="📳 Direct vibration command sent!";
+  }else{
+   $("buzzStatus").textContent="Vibration test failed.";
+  }
+ }catch(e){
+  $("buzzStatus").textContent="Vibration error: "+(e.message||e);
+ }finally{
+  btn.disabled=false;
+ }
+};
+
+init();
 init();
 </script>
 </body>
