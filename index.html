@@ -281,7 +281,7 @@ $("copyBtn").onclick=async()=>{
 async function stop(){
  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
  stopLocationTimer();latestPosition=null;lastSavedAt=0;
- const plugin=window.Capacitor?.Plugins?.TogetherLocation;
+ const plugin=TogetherLocation;
  if(nativeTracking&&plugin){try{await plugin.stop();}catch(e){console.warn("Could not stop native service",e);}}
  nativeTracking=false;
  $("locStatus").textContent="Location sharing has been stopped on this phone.";
@@ -292,7 +292,7 @@ $("stopLoc").onclick=stop;
 $("startLoc").onclick=async()=>{
  if(!navigator.geolocation){$("locStatus").textContent="This device does not support location services.";return;}
  if(!room||!user)return;
- const plugin=window.Capacitor?.Plugins?.TogetherLocation;
+ const plugin=TogetherLocation;
  if(!plugin){$("locStatus").textContent="Background location service is available in the installed Android app build.";return;}
  if(nativeTracking)return;
  $("locStatus").textContent="Checking location permission…";
