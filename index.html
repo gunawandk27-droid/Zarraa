@@ -107,8 +107,9 @@ Send a little vibration to your partner's phone, even when Together is not open,
 </div>
 
 <button id="sendBuzz">💗 Send Buzz to Partner</button>
+
 <button id="testVibration" class="alt">📳 Test Direct Vibration</button>
- 
+
 <div id="buzzStatus" class="notice">
 Buzz receiving is not enabled on this phone.
 </div>
@@ -595,7 +596,7 @@ $("startLoc").onclick=async()=>{
    COUPLE BUZZ
 ========================= */
 
-// Enable Buzz receiving on this phone
+// Enable Buzz receiving
 $("enableBuzz").onclick=async()=>{
  if(!room||!user){
   $("buzzStatus").textContent="Please connect to your couple space first.";
@@ -609,7 +610,6 @@ $("enableBuzz").onclick=async()=>{
  try{
   const current=auth.currentUser;
   if(!current)throw new Error("Account is not connected.");
-
   if(!current.refreshToken)throw new Error("Could not obtain Firebase session token.");
 
   await TogetherLocation.startBuzz({
@@ -630,7 +630,28 @@ $("enableBuzz").onclick=async()=>{
  }
 };
 
-// Disable Buzz receiving on this phone
+// Test direct vibration
+$("testVibration").onclick=async()=>{
+ const btn=$("testVibration");
+ btn.disabled=true;
+ $("buzzStatus").textContent="Testing direct vibration...";
+
+ try{
+  const result=await TogetherLocation.testVibration();
+
+  if(result.success){
+   $("buzzStatus").textContent="📳 Direct vibration command sent!";
+  }else{
+   $("buzzStatus").textContent="Vibration test failed.";
+  }
+ }catch(e){
+  $("buzzStatus").textContent="Vibration error: "+(e.message||e);
+ }finally{
+  btn.disabled=false;
+ }
+};
+
+// Disable Buzz receiving
 $("disableBuzz").onclick=async()=>{
  const btn=$("disableBuzz");
  btn.disabled=true;
@@ -746,28 +767,6 @@ onAuthStateChanged(auth,async currentUser=>{
   say("Account connected. You can create a code.");
 });
 
-// Test direct vibration without notification
-$("testVibration").onclick=async()=>{
- const btn=$("testVibration");
- btn.disabled=true;
- $("buzzStatus").textContent="Testing direct vibration...";
-
- try{
-  const result=await TogetherLocation.testVibration();
-
-  if(result.success){
-   $("buzzStatus").textContent="📳 Direct vibration command sent!";
-  }else{
-   $("buzzStatus").textContent="Vibration test failed.";
-  }
- }catch(e){
-  $("buzzStatus").textContent="Vibration error: "+(e.message||e);
- }finally{
-  btn.disabled=false;
- }
-};
-
-init();
 init();
 </script>
 </body>
