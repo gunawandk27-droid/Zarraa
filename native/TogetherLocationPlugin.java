@@ -1,3 +1,4 @@
+
 package com.together.couple;
 
 import android.Manifest;
@@ -5,24 +6,63 @@ import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.Build;
+
 import androidx.core.content.ContextCompat;
+
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
-@CapacitorPlugin(name = "TogetherLocation")
+@CapacitorPlugin(
+    name = "TogetherLocation",
+    permissions = {
+        @Permission(
+            alias = "notifications",
+            strings = { Manifest.permission.POST_NOTIFICATIONS }
+        )
+    }
+)
 public class TogetherLocationPlugin extends Plugin {
+
     @PluginMethod
     public void start(PluginCall call) {
         if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
             ContextCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            call.reject("Location permission is not granted. Allow location permission for Together first.");
+            call.reject("Location permission is not granted.");
             return;
         }
 
-        String[] required = {"apiKey", "databaseURL", "room", "uid", "idToken", "refreshToken"};
+        if (Build.VERSION.SDK_INT >= 33 &&
+            getPermissionState("notifications") != PermissionState.GRANTED) {
+            requestPermissionForAlias("notifications", call, "notificationPermissionCallback");
+            return;
+        }
+
+        startLocationService(call);
+    }
+
+    @PermissionCallback
+    private void notificationPermissionCallback(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            getPermissionState("notifications") != PermissionState.GRANTED) {
+            call.reject("Notification permission was not granted. Please enable it in Android Settings.");
+            return;
+        }
+
+        startLocationService(call);
+    }
+
+    private void startLocationService(PluginCall call) {
+        String[] required = {
+            "apiKey", "databaseURL", "room", "uid", "idToken", "refreshToken"
+        };
+
         for (String key : required) {
             if (call.getString(key) == null || call.getString(key).isEmpty()) {
                 call.reject("Missing required setting: " + key);
@@ -32,16 +72,25 @@ public class TogetherLocationPlugin extends Plugin {
 
         Intent intent = new Intent(getContext(), TogetherLocationService.class);
         intent.setAction(TogetherLocationService.ACTION_START);
-        for (String key : required) intent.putExtra(key, call.getString(key));
+
+        for (String key : required) {
+            intent.putExtra(key, call.getString(key));
+        }
+
         intent.putExtra("nickname", call.getString("nickname", "Together user"));
         intent.putExtra("intervalMs", Math.max(10000, call.getInt("intervalMs", 10000)));
 
         try {
-            if (android.os.Build.VERSION.SDK_INT >= 26) getContext().startForegroundService(intent);
-            else getContext().startService(intent);
+            if (Build.VERSION.SDK_INT >= 26) {
+                getContext().startForegroundService(intent);
+            } else {
+                getContext().startService(intent);
+            }
+
             JSObject result = new JSObject();
             result.put("started", true);
             call.resolve(result);
+
         } catch (Exception e) {
             call.reject("Android could not start location sharing: " + e.getMessage());
         }
@@ -51,6 +100,7 @@ public class TogetherLocationPlugin extends Plugin {
     public void stop(PluginCall call) {
         Intent intent = new Intent(getContext(), TogetherLocationService.class);
         intent.setAction(TogetherLocationService.ACTION_STOP);
+
         try {
             getContext().startService(intent);
             JSObject result = new JSObject();
@@ -64,16 +114,24 @@ public class TogetherLocationPlugin extends Plugin {
     @PluginMethod
     public void isRunning(PluginCall call) {
         boolean running = false;
-        ActivityManager manager = (ActivityManager) getContext().getSystemService(android.content.Context.ACTIVITY_SERVICE);
+
+        ActivityManager manager = (ActivityManager)
+            getContext().getSystemService(android.content.Context.ACTIVITY_SERVICE);
+
         if (manager != null) {
-            for (ActivityManager.RunningServiceInfo service : manager.getRunningServices(Integer.MAX_VALUE)) {
+            for (ActivityManager.RunningServiceInfo service :
+                manager.getRunningServices(Integer.MAX_VALUE)) {
+
                 ComponentName component = service.service;
-                if (component != null && component.getClassName().equals(TogetherLocationService.class.getName())) {
+
+                if (component != null &&
+                    component.getClassName().equals(TogetherLocationService.class.getName())) {
                     running = true;
                     break;
                 }
             }
         }
+
         JSObject result = new JSObject();
         result.put("running", running);
         call.resolve(result);
