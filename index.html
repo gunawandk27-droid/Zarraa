@@ -124,6 +124,36 @@ button.stop{background:#fff0f4;color:#c43b70;border:1px solid #ffd0e1;box-shadow
   <h2 id="loveCountdown">0 Days</h2>
   <small id="loveAnniversaryDate" class="muted"></small>
 </section>
+
+ 
+<!-- BATTERY SHARING -->
+<section class="card">
+  <h2 style="text-align:center">🔋 Battery Sharing</h2>
+  <p class="muted" style="text-align:center">
+    Stay connected with your partner's battery 💗
+  </p>
+
+  <div class="notice" style="margin-bottom:12px">
+    <h3>📱 Your Battery</h3>
+    <h2 id="myBattery">--%</h2>
+    <div id="myCharging" class="muted">Waiting for data...</div>
+  </div>
+
+  <div class="notice" style="margin-bottom:12px">
+    <h3>💗 Partner Battery</h3>
+    <h2 id="partnerBattery">--%</h2>
+    <div id="partnerCharging" class="muted">Waiting for partner...</div>
+    <small id="partnerBatteryUpdated">Not updated yet</small>
+  </div>
+
+  <button id="enableBattery">🔋 Enable Battery Sharing</button>
+  <button id="disableBattery" class="stop">Disable Battery Sharing</button>
+
+  <div id="batteryStatus" class="notice">
+    Battery sharing is disabled.
+  </div>
+</section>
+
  
 <!-- SHARED DRAWING -->
 <section class="card">
