@@ -7,6 +7,9 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.Vibrator;
+import android.os.VibratorManager;
+import android.os.VibrationEffect;
 
 import androidx.core.content.ContextCompat;
 
@@ -209,6 +212,61 @@ public class TogetherLocationPlugin extends Plugin {
             call.resolve(result);
         } catch (Exception e) {
             call.reject("Could not stop Buzz: " + e.getMessage());
+        }
+    }
+
+    // Direct vibration test without notification
+    @PluginMethod
+    public void testVibration(PluginCall call) {
+        try {
+            Vibrator vibrator;
+
+            if (Build.VERSION.SDK_INT >= 31) {
+                VibratorManager manager =
+                    (VibratorManager) getContext().getSystemService(
+                        android.content.Context.VIBRATOR_MANAGER_SERVICE
+                    );
+
+                if (manager == null) {
+                    call.reject("VibratorManager unavailable");
+                    return;
+                }
+
+                vibrator = manager.getDefaultVibrator();
+
+            } else {
+                vibrator = (Vibrator) getContext().getSystemService(
+                    android.content.Context.VIBRATOR_SERVICE
+                );
+            }
+
+            if (vibrator == null || !vibrator.hasVibrator()) {
+                call.reject("No vibrator available");
+                return;
+            }
+
+            if (Build.VERSION.SDK_INT >= 26) {
+                vibrator.vibrate(
+                    VibrationEffect.createWaveform(
+                        new long[]{0, 500, 200, 800},
+                        new int[]{0, 255, 0, 255},
+                        -1
+                    )
+                );
+            } else {
+                vibrator.vibrate(
+                    new long[]{0, 500, 200, 800}, -1
+                );
+            }
+
+            JSObject result = new JSObject();
+            result.put("success", true);
+            call.resolve(result);
+
+        } catch (Exception e) {
+            call.reject(
+                "Direct vibration failed: " + e.getMessage()
+            );
         }
     }
 
