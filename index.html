@@ -193,36 +193,89 @@ function setup(){
  setTimeout(()=>first=false,1200);
 }
 
+
 async function create(){
  nickname=($("nickname").value.trim()||"Together user").slice(0,24);
- if(!user){say("Connecting your account… please try again in a moment.");return;}
+
+ if(!user){
+  say("Connecting your account… please try again.");
+  return;
+ }
+
  try{
-  let c,exists=true;
-  for(let i=0;i<6&&exists;i++){c=codegen();exists=(await get(ref(db,`rooms/${c}`))).exists();}
-  if(exists)throw Error("Could not create a code. Please try again.");
-  await set(ref(db,`invites/${c}`),{room:c,createdAt:Date.now()});
-  await set(ref(db,`rooms/${c}/members/${user.uid}`),{name:nickname,joinedAt:Date.now()});
-  room=c;localStorage.setItem("together_room",room);localStorage.setItem("together_name",nickname);
-  await activity(nickname+" created a Together space.");dashboard();
- }catch(e){say("Error: "+e.message);}
+  const c=codegen();
+  const now=Date.now();
+
+  // Create the room and add its owner in one operation.
+  await set(ref(db,`rooms/${c}`),{
+   members:{
+    [user.uid]:{
+     name:nickname,
+     joinedAt:now
+    }
+   }
+  });
+
+  try{
+   await set(ref(db,`invites/${c}`),{
+    room:c,
+    createdAt:now
+   });
+  }catch(e){
+   await remove(ref(db,`rooms/${c}`));
+   throw e;
+  }
+
+  room=c;
+  localStorage.setItem("together_room",room);
+  localStorage.setItem("together_name",nickname);
+
+  await activity(nickname+" created a Together space.");
+  dashboard();
+
+ }catch(e){
+  say("Could not create code: "+e.message);
+ }
 }
+
 async function join(){
  nickname=($("nickname").value.trim()||"Together user").slice(0,24);
  const c=$("pairCode").value.trim().toUpperCase();
- if(!/^[A-HJ-NP-Z2-9]{8}$/.test(c)){say("Masukkan kode 8 characters yang benar.");return;}
- if(!user){say("Connecting your account… please try again in a moment.");return;}
+
+ if(!/^[A-HJ-NP-Z2-9]{8}$/.test(c)){
+  say("Please enter a valid 8-character code.");
+  return;
+ }
+
+ if(!user){
+  say("Connecting your account… please try again.");
+  return;
+ }
+
  try{
-  if(!(await get(ref(db,`rooms/${c}`))).exists()){say("Code not found. Please check it and try again.");return;}
-  await set(ref(db,`rooms/${c}/members/${user.uid}`),{name:nickname,joinedAt:Date.now()});
-  room=c;localStorage.setItem("together_room",room);localStorage.setItem("together_name",nickname);
-  await activity(nickname+" joined the Together space.");dashboard();
- }catch(e){say("Could not join: "+e.message);}
+  const invite=await get(ref(db,`invites/${c}`));
+
+  if(!invite.exists()||invite.val().room!==c){
+   say("Code not found. Please check it.");
+   return;
+  }
+
+  await set(ref(db,`rooms/${c}/members/${user.uid}`),{
+   name:nickname,
+   joinedAt:Date.now()
+  });
+
+  room=c;
+  localStorage.setItem("together_room",room);
+  localStorage.setItem("together_name",nickname);
+
+  await activity(nickname+" joined the Together space.");
+  dashboard();
+
+ }catch(e){
+  say("Could not join: "+e.message);
+ }
 }
-$("createBtn").onclick=create;$("joinBtn").onclick=join;
-$("copyBtn").onclick=async()=>{
- try{await navigator.clipboard.writeText(room);$("copyBtn").textContent="Code copied 💗";}
- catch{$("copyBtn").textContent="Long-press the code to copy it";}
-};
 
 function stop(){
  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
