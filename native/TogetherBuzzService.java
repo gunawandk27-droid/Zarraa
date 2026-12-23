@@ -6,7 +6,6 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
-import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.IBinder;
@@ -29,6 +28,7 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class TogetherBuzzService extends Service {
 
@@ -38,13 +38,19 @@ public class TogetherBuzzService extends Service {
         "com.together.couple.BUZZ_STOP";
 
     private static final String CHANNEL = "together_buzz";
+    private static final String ALERT_CHANNEL =
+        "together_buzz_alerts_v2";
+
     private static final int NOTIFICATION_ID = 7220;
-    private static final int BUZZ_NOTIFICATION_ID = 7221;
+    private static final AtomicInteger buzzIds =
+        new AtomicInteger(7300);
 
     private String apiKey, databaseURL, room, uid;
     private String idToken, refreshToken, nickname;
 
-    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Handler handler =
+        new Handler(Looper.getMainLooper());
+
     private volatile boolean active = false;
     private volatile boolean checking = false;
 
@@ -55,12 +61,15 @@ public class TogetherBuzzService extends Service {
 
             if (!checking) {
                 checking = true;
+
                 new Thread(() -> {
                     try {
                         checkBuzzMessages();
                     } catch (Exception e) {
-                        android.util.Log.e("TogetherBuzz",
-                            "Buzz check failed", e);
+                        android.util.Log.e(
+                            "TogetherBuzz",
+                            "Buzz check failed", e
+                        );
                     } finally {
                         checking = false;
                     }
@@ -78,14 +87,19 @@ public class TogetherBuzzService extends Service {
     }
 
     @Override
-    public int onStartCommand(Intent intent, int flags, int startId) {
+    public int onStartCommand(
+        Intent intent, int flags, int startId
+    ) {
 
-        if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+        if (intent != null &&
+            ACTION_STOP.equals(intent.getAction())) {
             stopBuzz();
             return START_NOT_STICKY;
         }
 
-        if (intent != null && ACTION_START.equals(intent.getAction())) {
+        if (intent != null &&
+            ACTION_START.equals(intent.getAction())) {
+
             apiKey = intent.getStringExtra("apiKey");
             databaseURL = intent.getStringExtra("databaseURL");
             room = intent.getStringExtra("room");
@@ -105,13 +119,16 @@ public class TogetherBuzzService extends Service {
                 .apply();
 
         } else if (intent == null) {
+
             android.content.SharedPreferences p = getPrefs();
 
             apiKey = p.getString("apiKey", null);
             databaseURL = p.getString("databaseURL", null);
             room = p.getString("room", null);
             uid = p.getString("uid", null);
-            nickname = p.getString("nickname", "Together user");
+            nickname = p.getString(
+                "nickname", "Together user"
+            );
             idToken = p.getString("idToken", null);
             refreshToken = p.getString("refreshToken", null);
         }
@@ -123,7 +140,10 @@ public class TogetherBuzzService extends Service {
             return START_NOT_STICKY;
         }
 
-        startForeground(NOTIFICATION_ID, buildStatusNotification());
+        startForeground(
+            NOTIFICATION_ID,
+            buildStatusNotification()
+        );
 
         active = true;
         handler.removeCallbacks(pollTask);
@@ -133,39 +153,65 @@ public class TogetherBuzzService extends Service {
     }
 
     private android.content.SharedPreferences getPrefs() {
-        return getSharedPreferences("together_buzz", MODE_PRIVATE);
+        return getSharedPreferences(
+            "together_buzz", MODE_PRIVATE
+        );
     }
 
     private void createChannels() {
-        if (Build.VERSION.SDK_INT >= 26) {
-            NotificationManager nm =
-                (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
 
-            NotificationChannel status = new NotificationChannel(
-                CHANNEL,
-                "Together Buzz service",
-                NotificationManager.IMPORTANCE_LOW
+        if (Build.VERSION.SDK_INT >= 26) {
+
+            NotificationManager nm =
+                (NotificationManager)
+                    getSystemService(NOTIFICATION_SERVICE);
+
+            NotificationChannel status =
+                new NotificationChannel(
+                    CHANNEL,
+                    "Together Buzz service",
+                    NotificationManager.IMPORTANCE_LOW
+                );
+
+            status.setDescription(
+                "Active while Buzz receiving is enabled."
             );
-            status.setDescription("Active while Buzz receiving is enabled.");
+
             nm.createNotificationChannel(status);
 
-            NotificationChannel alerts = new NotificationChannel(
-                "together_buzz_alerts",
-                "Together Buzz alerts",
-                NotificationManager.IMPORTANCE_HIGH
+            NotificationChannel alerts =
+                new NotificationChannel(
+                    ALERT_CHANNEL,
+                    "Together Buzz alerts",
+                    NotificationManager.IMPORTANCE_HIGH
+                );
+
+            alerts.setDescription(
+                "Vibrates when your partner sends a Buzz."
             );
-            alerts.setDescription("Alerts when your partner sends a Buzz.");
+
             alerts.enableVibration(true);
-            alerts.setVibrationPattern(new long[]{0, 500, 200, 800});
+            alerts.setVibrationPattern(
+                new long[]{0, 500, 200, 800}
+            );
+            alerts.setLockscreenVisibility(
+                Notification.VISIBILITY_PUBLIC
+            );
+
             nm.createNotificationChannel(alerts);
         }
     }
 
     private Notification buildStatusNotification() {
-        Intent stop = new Intent(this, TogetherBuzzService.class);
+
+        Intent stop = new Intent(
+            this, TogetherBuzzService.class
+        );
+
         stop.setAction(ACTION_STOP);
 
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+
         if (Build.VERSION.SDK_INT >= 23) {
             flags |= PendingIntent.FLAG_IMMUTABLE;
         }
@@ -174,19 +220,30 @@ public class TogetherBuzzService extends Service {
             this, 7222, stop, flags
         );
 
-        return new NotificationCompat.Builder(this, CHANNEL)
+        return new NotificationCompat.Builder(
+            this, CHANNEL
+        )
             .setSmallIcon(getApplicationInfo().icon)
             .setContentTitle("Together Buzz is active 💗")
-            .setContentText("This phone can receive Buzz from your partner.")
+            .setContentText(
+                "This phone can receive Buzz from your partner."
+            )
             .setOngoing(true)
-            .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel,
-                "Turn off Buzz", pi)
+            .setCategory(
+                NotificationCompat.CATEGORY_SERVICE
+            )
+            .addAction(
+                android.R.drawable.ic_menu_close_clear_cancel,
+                "Turn off Buzz",
+                pi
+            )
             .build();
     }
 
     private void checkBuzzMessages() throws Exception {
+
         String base = databaseURL.replaceAll("/+$", "");
+
         String path = base + "/rooms/" + enc(room) +
             "/buzz/" + enc(uid) + ".json?auth=" + enc(idToken);
 
@@ -198,13 +255,16 @@ public class TogetherBuzzService extends Service {
         Iterator<String> keys = messages.keys();
 
         while (keys.hasNext()) {
+
             String key = keys.next();
             JSONObject message = messages.optJSONObject(key);
 
             if (message == null) continue;
 
             String from = message.optString("from", "");
-            String fromName = message.optString("fromName", "Your partner");
+            String fromName = message.optString(
+                "fromName", "Your partner"
+            );
             long at = message.optLong("at", 0L);
 
             if (from.isEmpty() || from.equals(uid) || at <= 0) {
@@ -225,111 +285,144 @@ public class TogetherBuzzService extends Service {
                 ".json?auth=" + enc(idToken);
 
             request(url, "DELETE", null);
+
         } catch (Exception e) {
-            android.util.Log.e("TogetherBuzz",
-                "Could not remove received Buzz", e);
+            android.util.Log.e(
+                "TogetherBuzz",
+                "Could not remove received Buzz", e
+            );
         }
     }
 
-    // Stronger vibration implementation
     private void vibratePhone() {
+
         try {
             Vibrator vibrator;
 
             if (Build.VERSION.SDK_INT >= 31) {
+
                 VibratorManager manager =
                     (VibratorManager) getSystemService(
                         VIBRATOR_MANAGER_SERVICE
                     );
 
-                if (manager == null) {
-                    android.util.Log.e("TogetherBuzz",
-                        "VibratorManager unavailable");
-                    return;
-                }
+                if (manager == null) return;
 
                 vibrator = manager.getDefaultVibrator();
 
             } else {
-                vibrator = (Vibrator) getSystemService(
-                    VIBRATOR_SERVICE
-                );
+
+                vibrator = (Vibrator)
+                    getSystemService(VIBRATOR_SERVICE);
             }
 
-            if (vibrator == null || !vibrator.hasVibrator()) {
-                android.util.Log.e("TogetherBuzz",
-                    "This device has no available vibrator");
+            if (vibrator == null ||
+                !vibrator.hasVibrator()) {
+                android.util.Log.e(
+                    "TogetherBuzz",
+                    "Vibrator unavailable"
+                );
                 return;
             }
 
             vibrator.cancel();
 
             if (Build.VERSION.SDK_INT >= 26) {
+
                 long[] timings = {0, 500, 200, 800};
                 int[] amplitudes = {0, 255, 0, 255};
 
                 VibrationEffect effect =
                     VibrationEffect.createWaveform(
-                        timings,
-                        amplitudes,
-                        -1
+                        timings, amplitudes, -1
                     );
 
                 vibrator.vibrate(effect);
 
             } else {
+
                 vibrator.vibrate(
-                    new long[]{0, 500, 200, 800},
-                    -1
+                    new long[]{0, 500, 200, 800}, -1
                 );
             }
 
-            android.util.Log.d("TogetherBuzz",
-                "Vibration command executed");
+            android.util.Log.d(
+                "TogetherBuzz",
+                "Vibration command executed"
+            );
 
         } catch (Exception e) {
-            android.util.Log.e("TogetherBuzz",
-                "Vibration failed", e);
+
+            android.util.Log.e(
+                "TogetherBuzz",
+                "Vibration failed", e
+            );
         }
     }
 
     private void showBuzzNotification(String sender) {
+
         Notification notification =
-            new NotificationCompat.Builder(this, "together_buzz_alerts")
+            new NotificationCompat.Builder(
+                this, ALERT_CHANNEL
+            )
                 .setSmallIcon(getApplicationInfo().icon)
                 .setContentTitle("Together 💗")
-                .setContentText(sender + " sent you a Buzz!")
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentText(
+                    sender + " sent you a Buzz!"
+                )
+                .setPriority(
+                    NotificationCompat.PRIORITY_MAX
+                )
+                .setCategory(
+                    NotificationCompat.CATEGORY_MESSAGE
+                )
                 .setAutoCancel(true)
-                .setVibrate(new long[]{0, 500, 200, 800})
+                .setOnlyAlertOnce(false)
+                .setVibrate(
+                    new long[]{0, 500, 200, 800}
+                )
                 .build();
 
         NotificationManager manager =
-            (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            (NotificationManager)
+                getSystemService(NOTIFICATION_SERVICE);
 
-        manager.notify(BUZZ_NOTIFICATION_ID, notification);
+        manager.notify(
+            buzzIds.incrementAndGet(),
+            notification
+        );
     }
 
-    private synchronized void refreshToken() throws Exception {
-        String body = "grant_type=refresh_token&refresh_token=" +
+    private synchronized void refreshToken()
+        throws Exception {
+
+        String body =
+            "grant_type=refresh_token&refresh_token=" +
             enc(refreshToken);
 
         HttpURLConnection c = (HttpURLConnection)
-            new URL("https://securetoken.googleapis.com/v1/token?key=" +
-                enc(apiKey)).openConnection();
+            new URL(
+                "https://securetoken.googleapis.com/v1/token?key=" +
+                enc(apiKey)
+            ).openConnection();
 
         c.setRequestMethod("POST");
         c.setDoOutput(true);
         c.setConnectTimeout(15000);
         c.setReadTimeout(15000);
-        c.setRequestProperty("Content-Type",
-            "application/x-www-form-urlencoded");
+
+        c.setRequestProperty(
+            "Content-Type",
+            "application/x-www-form-urlencoded"
+        );
 
         try (OutputStream o = c.getOutputStream()) {
             o.write(body.getBytes(StandardCharsets.UTF_8));
         }
 
-        JSONObject result = new JSONObject(readResponse(c));
+        JSONObject result =
+            new JSONObject(readResponse(c));
 
         idToken = result.getString("id_token");
 
@@ -343,11 +436,13 @@ public class TogetherBuzzService extends Service {
             .apply();
     }
 
-    private String request(String url, String method, String body)
-        throws Exception {
+    private String request(
+        String url, String method, String body
+    ) throws Exception {
 
         HttpURLConnection c =
-            (HttpURLConnection) new URL(url).openConnection();
+            (HttpURLConnection)
+                new URL(url).openConnection();
 
         c.setRequestMethod(method);
         c.setConnectTimeout(15000);
@@ -355,39 +450,63 @@ public class TogetherBuzzService extends Service {
 
         if (body != null) {
             c.setDoOutput(true);
-            c.setRequestProperty("Content-Type", "application/json");
+            c.setRequestProperty(
+                "Content-Type", "application/json"
+            );
 
             try (OutputStream o = c.getOutputStream()) {
-                o.write(body.getBytes(StandardCharsets.UTF_8));
+                o.write(body.getBytes(
+                    StandardCharsets.UTF_8
+                ));
             }
         }
 
         try {
             return readResponse(c);
+
         } catch (Exception e) {
+
             if (c.getResponseCode() == 401) {
                 refreshToken();
-                return request(url.replaceAll(
-                    "auth=[^&]*", "auth=" + enc(idToken)
-                ), method, body);
+
+                return request(
+                    url.replaceAll(
+                        "auth=[^&]*",
+                        "auth=" + enc(idToken)
+                    ),
+                    method,
+                    body
+                );
             }
+
             throw e;
         }
     }
 
-    private String readResponse(HttpURLConnection c) throws Exception {
+    private String readResponse(
+        HttpURLConnection c
+    ) throws Exception {
+
         int code = c.getResponseCode();
 
-        InputStream in = code >= 200 && code < 300
-            ? c.getInputStream() : c.getErrorStream();
+        InputStream in =
+            code >= 200 && code < 300
+                ? c.getInputStream()
+                : c.getErrorStream();
 
         StringBuilder result = new StringBuilder();
 
         if (in != null) {
-            try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(in, StandardCharsets.UTF_8))) {
+
+            try (BufferedReader reader =
+                new BufferedReader(
+                    new InputStreamReader(
+                        in, StandardCharsets.UTF_8
+                    )
+                )) {
 
                 String line;
+
                 while ((line = reader.readLine()) != null) {
                     result.append(line);
                 }
@@ -397,7 +516,9 @@ public class TogetherBuzzService extends Service {
         c.disconnect();
 
         if (code < 200 || code >= 300) {
-            throw new Exception("HTTP " + code + ": " + result);
+            throw new Exception(
+                "HTTP " + code + ": " + result
+            );
         }
 
         return result.toString();
@@ -408,6 +529,7 @@ public class TogetherBuzzService extends Service {
     }
 
     private void stopBuzz() {
+
         active = false;
         handler.removeCallbacks(pollTask);
 
