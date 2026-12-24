@@ -1,15 +1,18 @@
+
 {
   "name": "together-app",
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "mkdir -p www && cp index.html www/index.html"
+    "build": "mkdir -p www && cp index.html www/index.html",
+    "assets:generate": "capacitor-assets generate --android"
   },
   "dependencies": {
     "@capacitor/core": "^7.4.3"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
-    "@capacitor/android": "^7.4.3"
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/assets": "^3.0.5"
   }
 }
