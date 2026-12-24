@@ -327,7 +327,7 @@ button.stop{
  </div>
 
  <div id="tttBoard"
-  style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0">
+  style="display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:15px 0">
 
   <button class="ttt-cell" data-cell="0"></button>
   <button class="ttt-cell" data-cell="1"></button>
@@ -342,7 +342,7 @@ button.stop{
  </div>
 
  <button id="tttRestart">🔄 Play Again</button>
- <button id="tttBack" class="alt">← Back to Games</button>
+ <button id="tttBack" class="alt">🔙 Back to Games</button>
 
 </div>
 
@@ -1847,7 +1847,7 @@ $("hugBack").onclick = () => {
 ========================= */
 
 let tttBoard = ["","","","","","","","",""];
-let tttTurn = "X";
+let tttTurn = "❌";
 let tttFinished = false;
 
 const tttWins = [
@@ -1865,11 +1865,11 @@ function renderTTT(){
  $("tttStatus").textContent =
   tttFinished
    ? (tttWins.some(line =>
-      line.every(index => tttBoard[index] === "X")
-     ) ? "X wins! 🎉" :
+      line.every(index => tttBoard[index] === "❌")
+     ) ? "❌ wins! 🎉" :
      tttWins.some(line =>
-      line.every(index => tttBoard[index] === "O")
-     ) ? "O wins! 🎉" : "Draw! 🤝")
+      line.every(index => tttBoard[index] === "⭕")
+     ) ? "⭕ wins! 🎉" : "Draw! 🤝")
    : "Turn: " + tttTurn;
 }
 
@@ -1888,7 +1888,7 @@ document.querySelectorAll(".ttt-cell").forEach(cell=>{
   if(won || tttBoard.every(Boolean)){
    tttFinished = true;
   } else {
-   tttTurn = tttTurn === "X" ? "O" : "X";
+   tttTurn = tttTurn === "❌" ? "⭕" : "❌";
   }
 
   renderTTT();
@@ -1897,7 +1897,7 @@ document.querySelectorAll(".ttt-cell").forEach(cell=>{
 
 $("tttRestart").onclick = ()=>{
  tttBoard = ["","","","","","","","",""];
- tttTurn = "X";
+ tttTurn = "❌";
  tttFinished = false;
  renderTTT();
 };
