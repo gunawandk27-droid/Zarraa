@@ -43,7 +43,7 @@ jobs:
       - name: Create Android project
         run: npx cap add android
         
-       - name: Generate Babee App Icon
+      - name: Generate Babee App Icon
         run: npx capacitor-assets generate --android
 
       - name: Set Android version
