@@ -156,6 +156,14 @@ button.stop{
  <div class="pill">Our little space</div>
 </div>
 
+ <div id="updateCard" class="card hidden">
+  <h2>🚀 Update Available</h2>
+  <p id="updateMessage" class="muted">
+    A new version of Together is available.
+  </p>
+  <button id="updateButton">Download Update</button>
+ </div>
+
 <section id="login" class="card">
  <div class="heart">💞</div>
  <h1 style="text-align:center">Always together</h1>
@@ -362,7 +370,74 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getDatabase(app);
 const $=id=>document.getElementById(id);
+ 
+/* =========================
+   APP UPDATE CHECKER
+========================= */
 
+const APP_VERSION = "1.0.0";
+
+const RELEASE_API =
+ "https://api.github.com/repos/gunawandk27-droid/Zarraa/releases/latest";
+
+let latestApkUrl = "";
+
+function compareVersions(a,b){
+ const x=a.replace(/^v/i,"").split(".").map(Number);
+ const y=b.replace(/^v/i,"").split(".").map(Number);
+
+ for(let i=0;i<3;i++){
+  const n=x[i]||0;
+  const m=y[i]||0;
+
+  if(n>m)return 1;
+  if(n<m)return -1;
+ }
+
+ return 0;
+}
+
+async function checkForUpdates(){
+ try{
+  const response=await fetch(RELEASE_API,{
+   headers:{"Accept":"application/vnd.github+json"}
+  });
+
+  if(!response.ok)throw new Error("Release check failed");
+
+  const release=await response.json();
+
+  if(release.draft||release.prerelease)return;
+
+  const latest=release.tag_name;
+
+  if(!latest||compareVersions(latest,APP_VERSION)<=0)return;
+
+  const apk=release.assets?.find(asset=>
+   asset.name.toLowerCase().endsWith(".apk")
+  );
+
+  if(!apk)return;
+
+  latestApkUrl=apk.browser_download_url;
+
+  $("updateCard").classList.remove("hidden");
+  $("updateMessage").textContent=
+   `Version ${latest} is available. You are using ${APP_VERSION}.`;
+
+  $("updateButton").onclick=()=>{
+   if(latestApkUrl){
+    window.open(latestApkUrl,"_blank");
+   }
+  };
+
+ }catch(error){
+  console.log("Update check:",error);
+ }
+}
+
+checkForUpdates();
+ 
 let user=null;
 let room=null;
 let nickname="";
