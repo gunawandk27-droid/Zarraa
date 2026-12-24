@@ -1953,6 +1953,9 @@ async function startTTT(){
   tttTurn = game.turn;
   tttFinished = game.finished;
   tttPlayers = game.players;
+  tttRematchRequests = game.rematchRequests || {};
+  tttStarted = true;
+  tttPlayers = game.players;
   tttStarted = true;
 
   renderTTT();
@@ -1986,10 +1989,37 @@ document.querySelectorAll(".ttt-cell").forEach(cell=>{
 });
 
 $("tttRestart").onclick = async ()=>{
- $("tttStatus").textContent =
-  "Rematch will be added with mutual consent.";
-};
+ if (!tttFinished || !tttStarted) return;
 
+ await runTransaction(tttRef(), game => {
+  if (!game || !game.finished) return;
+
+  const requests = game.rematchRequests || {};
+  requests[user.uid] = true;
+
+  const bothAgree = Object.keys(game.players)
+   .every(symbol => requests[game.players[symbol]] === true);
+
+  if (bothAgree) {
+   return {
+    board: ["","","","","","","","",""],
+    turn: "❌",
+    finished: false,
+    players: game.players,
+    rematchRequests: {}
+   };
+  }
+
+  return {
+   ...game,
+   rematchRequests: requests
+  };
+ });
+
+ $("tttStatus").textContent =
+  "Rematch requested. Waiting for your partner...";
+};
+ 
 document.querySelectorAll(".game-choice").forEach(button=>{
  button.addEventListener("click", ()=>{
   if (button.dataset.game === "tictactoe") {
