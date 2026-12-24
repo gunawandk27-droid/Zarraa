@@ -641,9 +641,13 @@ button.stop{
   }
 
   window.addEventListener("error",function(e){
-    showError("JavaScript: "+(e.message||e.type||"Unknown error"));
-  });
-
+  showError(
+    "JavaScript: "+e.message+
+    " | Line: "+e.lineno+
+    " | Column: "+e.colno
+  );
+});
+ 
   window.addEventListener("unhandledrejection",function(e){
     const reason=e.reason;
     showError("Promise: "+(reason?.message||String(reason)));
