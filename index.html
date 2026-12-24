@@ -2130,7 +2130,9 @@ async function startTTT(){
 
  if (!membersSnap.exists()) return;
 
- const ids = Object.keys(membersSnap.val()).sort();
+ const ids = Object.entries(membersSnap.val())
+ .sort((a,b)=>(a[1]?.joinedAt||0)-(b[1]?.joinedAt||0))
+ .map(([uid])=>uid);
 
  if (ids.length !== 2) {
   $("tttStatus").textContent = "Waiting for your partner...";
@@ -2218,20 +2220,30 @@ $("tttRestart").onclick = async ()=>{
     .every(uid => requests[uid] === true);
 
    if (bothAgree) {
-    return {
-     board: ["","","","","","","","",""],
-     turn: "❌",
-     finished: false,
-     players: game.players,
-     rematchRequests: {}
-    };
-   }
+ const winnerSymbol = tttWins.find(line =>
+  line.every(index => game.board[index] === "❌")
+ ) ? "❌" : tttWins.find(line =>
+  line.every(index => game.board[index] === "⭕")
+ ) ? "⭕" : null;
 
-   return {
-    ...game,
-    rematchRequests: requests
-   };
-  });
+ const winnerUid = winnerSymbol
+  ? game.players[winnerSymbol]
+  : null;
+
+ const loserUid = winnerSymbol
+  ? game.players[winnerSymbol === "❌" ? "⭕" : "❌"]
+  : null;
+
+ return {
+  board: ["","","","","","","","",""],
+  turn: "❌",
+  finished: false,
+  players: winnerUid
+   ? {"❌":winnerUid,"⭕":loserUid}
+   : game.players,
+  rematchRequests: {}
+ };
+   }
  } catch(e) {
   $("tttStatus").textContent = "Rematch error: " + e.message;
  }
@@ -2517,9 +2529,9 @@ async function animateSnakesMove(move){
 async function startSnakes(){
  if(!room || !user) return;
 
- const members = await get(
-  ref(db,`rooms/${room}/members`)
- );
+ const ids = Object.entries(members.val())
+ .sort((a,b)=>(a[1]?.joinedAt||0)-(b[1]?.joinedAt||0))
+ .map(([uid])=>uid);
 
  if(!members.exists()) return;
 
@@ -2624,25 +2636,23 @@ $("snakesRestart").onclick = async ()=>{
    );
 
    if(bothAgree){
-    return {
-     players:game.players,
-     positions:{
-      [game.players[0]]:0,
-      [game.players[1]]:0
-     },
-     turn:game.players[0],
-     lastRoll:0,
-     finished:false,
-     winner:null,
-     rematchRequests:{}
-    };
-   }
+ const players = game.winner
+  ? [game.winner, game.players.find(uid=>uid!==game.winner)]
+  : game.players;
 
-   return {
-    ...game,
-    rematchRequests:requests
-   };
-  });
+ return {
+  players,
+  positions:{
+   [players[0]]:0,
+   [players[1]]:0
+  },
+  turn:players[0],
+  lastRoll:0,
+  finished:false,
+  winner:null,
+  rematchRequests:{}
+ };
+   }
 
   if(!result.committed){
    $("snakesStatus").textContent =
@@ -2778,7 +2788,9 @@ async function startConnect4(){
  if(!room || !user) return;
  const members=await get(ref(db,`rooms/${room}/members`));
  if(!members.exists()) return;
- const ids=Object.keys(members.val()).sort();
+ const ids=Object.entries(members.val())
+ .sort((a,b)=>(a[1]?.joinedAt||0)-(b[1]?.joinedAt||0))
+ .map(([uid])=>uid);
  if(ids.length!==2){
   $("c4Status").textContent="Waiting for your partner to join...";
   return;
@@ -2838,7 +2850,11 @@ $("c4Restart").onclick=async()=>{
    if(!game || !game.finished) return;
    const requests={...(game.rematchRequests||{}),[user.uid]:true};
    if(game.players.every(uid=>requests[uid]===true)){
-    return c4Initial(game.players);
+ const players = game.winner
+  ? [game.winner, game.players.find(uid=>uid!==game.winner)]
+  : game.players;
+
+ return c4Initial(players);
    }
    return {...game,rematchRequests:requests};
   });
