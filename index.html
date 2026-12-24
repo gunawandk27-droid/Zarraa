@@ -726,22 +726,91 @@ checkForUpdates();
 
 // Native web-content auto patch. The APK must include TogetherAutoPatchPlugin first.
 async function checkAutoPatch(){
+ let panel;
+
  try{
   const update=await TogetherAutoPatch.checkForUpdate();
   if(!update?.available) return;
-  const ok=confirm(`Together update ${update.version} is available. Download and install now?`);
+
+  const ok=confirm(
+   `Together update ${update.version} is available. Download now?`
+  );
   if(!ok) return;
-  alert("Downloading Together update...");
+
+  panel=document.createElement("div");
+  panel.style.cssText=`
+   position:fixed;inset:0;z-index:999999;
+   background:#0008;display:flex;
+   align-items:center;justify-content:center;
+   padding:20px;
+  `;
+
+  panel.innerHTML=`
+   <div style="
+    background:white;width:100%;max-width:340px;
+    padding:24px;border-radius:18px;
+    font-family:Arial;color:#245b55;
+   ">
+    <h3 style="margin:0 0 12px">Downloading Together Update</h3>
+    <div id="patchPercent" style="margin-bottom:10px">Starting...</div>
+    <div style="height:10px;background:#e5efed;border-radius:20px;overflow:hidden">
+     <div id="patchBar" style="
+      width:0%;height:100%;background:#25b99a;
+      transition:width .2s;
+     "></div>
+    </div>
+    <div id="patchDetail" style="font-size:12px;margin-top:10px;color:#66817c">
+     Preparing download...
+    </div>
+   </div>
+  `;
+
+  document.body.appendChild(panel);
+
+  const listener=await TogetherAutoPatch.addListener(
+   "downloadProgress",
+   event=>{
+    const percent=event.percent;
+    const bar=panel?.querySelector("#patchBar");
+    const label=panel?.querySelector("#patchPercent");
+    const detail=panel?.querySelector("#patchDetail");
+
+    if(percent>=0){
+     if(bar) bar.style.width=percent+"%";
+     if(label) label.textContent=percent+"%";
+    }else{
+     if(label) label.textContent="Downloading...";
+    }
+
+    if(detail){
+     detail.textContent=
+      Math.round(event.downloaded/1024)+" KB downloaded";
+    }
+   }
+  );
+
   await TogetherAutoPatch.downloadAndApply({
    version:update.version,
    sha256:update.sha256,
    url:update.url
   });
+
+  if(listener) await listener.remove();
+
+  const label=panel.querySelector("#patchPercent");
+  const detail=panel.querySelector("#patchDetail");
+
+  label.textContent="100%";
+  detail.textContent="Update downloaded and applied.";
+
  }catch(error){
+  if(panel){
+   const detail=panel.querySelector("#patchDetail");
+   if(detail) detail.textContent="ERROR: "+error.message;
+  }
   console.log("Auto Patch:",error);
  }
 }
-setTimeout(checkAutoPatch,2500);
  
 let user=null;
 let room=null;
