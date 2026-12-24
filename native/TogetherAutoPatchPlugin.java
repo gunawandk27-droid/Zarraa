@@ -44,7 +44,7 @@ public class TogetherAutoPatchPlugin extends Plugin {
             String version = manifest.optString("version", "");
             String sha256 = manifest.optString("sha256", "").toLowerCase(Locale.US);
             String zipUrl = manifest.optString("url", "");
-            if (version.isEmpty() || !sha256.matches("[a-f0-9]{64}") || !zipUrl.startsWith("https://github.com/gunawandk27-droid/Zarraa/releases/download/autopatch/")) {
+            if (version.isEmpty() || !sha256.matches("[a-f0-9]{64}") || !zipUrl.startsWith("https://raw.githubusercontent.com/gunawandk27-droid/Zarraa/main/autopatch/")) {
                 throw new Exception("Invalid update manifest");
             }
             String installed = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_VERSION, "0");
@@ -71,7 +71,7 @@ public class TogetherAutoPatchPlugin extends Plugin {
             String version = call.getString("version", "");
             String expectedSha = call.getString("sha256", "").toLowerCase(Locale.US);
             String zipUrl = call.getString("url", "");
-            if (version.isEmpty() || !expectedSha.matches("[a-f0-9]{64}") || !zipUrl.startsWith("https://github.com/gunawandk27-droid/Zarraa/releases/download/autopatch/")) {
+            if (version.isEmpty() || !expectedSha.matches("[a-f0-9]{64}") || !zipUrl.startsWith("https://raw.githubusercontent.com/gunawandk27-droid/Zarraa/main/autopatch/")) {
                 throw new Exception("Invalid patch details");
             }
 
