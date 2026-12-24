@@ -313,6 +313,37 @@ button.stop{
 
  <div id="gamesStatus" class="notice">
   Choose a game to get started!
+  
+  <!-- TIC TAC TOE -->
+<div id="ticTacToeGame" class="hidden">
+
+ <h2 style="text-align:center;margin-top:20px">
+  ⭕ Tic Tac Toe
+ </h2>
+
+ <div id="tttStatus" class="notice">
+  Waiting for players...
+ </div>
+
+ <div id="tttBoard"
+  style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0">
+
+  <button class="ttt-cell" data-cell="0"> </button>
+  <button class="ttt-cell" data-cell="1"> </button>
+  <button class="ttt-cell" data-cell="2"> </button>
+  <button class="ttt-cell" data-cell="3"> </button>
+  <button class="ttt-cell" data-cell="4"> </button>
+  <button class="ttt-cell" data-cell="5"> </button>
+  <button class="ttt-cell" data-cell="6"> </button>
+  <button class="ttt-cell" data-cell="7"> </button>
+  <button class="ttt-cell" data-cell="8"> </button>
+
+ </div>
+
+<button id="tttRestart">
+ 🔄 Play Again
+</button>
+</div>
  </div>
 
 </section>
@@ -1628,6 +1659,56 @@ onAuthStateChanged(auth,async currentUser=>{
 
 init();
 
+ /* =========================
+   GAMES NAVIGATION
+========================= */
+
+function openGamesPage(){
+ document.querySelectorAll(".tab-panel").forEach(panel=>{
+  panel.classList.toggle(
+   "active",
+   panel.dataset.tab==="games"
+  );
+ });
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+$("openGames").onclick = openGamesPage;
+
+$("backHome").onclick = ()=>{
+ document.querySelectorAll(".tab-panel").forEach(panel=>{
+  panel.classList.toggle(
+   "active",
+   panel.dataset.tab==="home"
+  );
+ });
+
+ window.scrollTo({top:0,behavior:"smooth"});
+};
+
+document.querySelectorAll(".game-choice").forEach(btn=>{
+ btn.onclick = ()=>{
+  const game = btn.dataset.game;
+
+  $("gamesStatus").classList.add("hidden");
+  $("ticTacToeGame").classList.add("hidden");
+
+  if(game === "tictactoe"){
+   $("ticTacToeGame").classList.remove("hidden");
+  } 
+  else {
+   $("gamesStatus").classList.remove("hidden");
+   $("gamesStatus").textContent =
+    btn.textContent.trim()+" selected! 💚";
+  }
+ };
+});
+
+$("tttBack").onclick = ()=>{
+ $("ticTacToeGame").classList.add("hidden");
+ $("gamesStatus").classList.remove("hidden");
+};
 
 /* =========================
    SIX TAB NAVIGATION
@@ -1759,6 +1840,70 @@ $("hugBack").onclick = () => {
   sendVirtualHug("hugback", lastHugSender);
   $("hugBack").style.display = "none";
 };
+
+ 
+/* =========================
+   TIC TAC TOE GAME
+========================= */
+
+let tttBoard = ["","","","","","","","",""];
+let tttTurn = "X";
+let tttFinished = false;
+
+const tttWins = [
+ [0,1,2],[3,4,5],[6,7,8],
+ [0,3,6],[1,4,7],[2,5,8],
+ [0,4,8],[2,4,6]
+];
+
+function renderTTT(){
+ document.querySelectorAll(".ttt-cell").forEach((cell,i)=>{
+  cell.textContent = tttBoard[i];
+  cell.disabled = tttBoard[i] !== "" || tttFinished;
+ });
+
+ $("tttStatus").textContent =
+  tttFinished
+   ? (tttWins.some(line =>
+      line.every(index => tttBoard[index] === "X")
+     ) ? "X wins! 🎉" :
+     tttWins.some(line =>
+      line.every(index => tttBoard[index] === "O")
+     ) ? "O wins! 🎉" : "Draw! 🤝")
+   : "Turn: " + tttTurn;
+}
+
+document.querySelectorAll(".ttt-cell").forEach(cell=>{
+ cell.onclick = ()=>{
+  const i = Number(cell.dataset.cell);
+
+  if(tttBoard[i] || tttFinished) return;
+
+  tttBoard[i] = tttTurn;
+
+  const won = tttWins.some(line =>
+   line.every(index => tttBoard[index] === tttTurn)
+  );
+
+  if(won || tttBoard.every(Boolean)){
+   tttFinished = true;
+  } else {
+   tttTurn = tttTurn === "X" ? "O" : "X";
+  }
+
+  renderTTT();
+ };
+});
+
+$("tttRestart").onclick = ()=>{
+ tttBoard = ["","","","","","","","",""];
+ tttTurn = "X";
+ tttFinished = false;
+ renderTTT();
+};
+
+renderTTT();
+
 </script>
 </body>
 </html>
