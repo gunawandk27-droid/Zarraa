@@ -1,0 +1,45 @@
+name: Publish Together Auto Patch
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - '.github/workflows/publish-autopatch.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build web patch and manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p patch-out
+          cp index.html patch-out/index.html
+          (cd patch-out && zip -q ../patch.zip index.html)
+          SHA256="$(sha256sum patch.zip | awk '{print $1}')"
+          VERSION="${GITHUB_RUN_NUMBER}"
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/autopatch/patch.zip"
+          printf '{\n  "version": "%s",\n  "sha256": "%s",\n  "url": "%s"\n}\n' "$VERSION" "$SHA256" "$URL" > latest.json
+          echo "Patch version: $VERSION"
+          echo "SHA-256: $SHA256"
+
+      - name: Create or update Auto Patch release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          if ! gh release view autopatch >/dev/null 2>&1; then
+            gh release create autopatch \
+              --title "Together Auto Patch" \
+              --notes "Latest web-content patch for Together. This release is maintained automatically by GitHub Actions."
+          fi
+          gh release upload autopatch patch.zip latest.json --clobber
