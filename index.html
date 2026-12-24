@@ -1991,24 +1991,37 @@ document.querySelectorAll(".ttt-cell").forEach(cell=>{
 $("tttRestart").onclick = async ()=>{
  if (!tttFinished || !tttStarted) return;
 
- await runTransaction(tttRef(), game => {
-  if (!game || !game.finished) return;
+ try {
+  await runTransaction(tttRef(), game => {
+   if (!game || !game.finished) return;
 
-  const requests = game.rematchRequests || {};
-  requests[user.uid] = true;
-
-  const bothAgree = Object.keys(game.players)
-   .every(symbol => requests[game.players[symbol]] === true);
-
-  if (bothAgree) {
-   return {
-    board: ["","","","","","","","",""],
-    turn: "❌",
-    finished: false,
-    players: game.players,
-    rematchRequests: {}
+   const requests = {
+    ...(game.rematchRequests || {}),
+    [user.uid]: true
    };
-  }
+
+   const bothAgree = Object.values(game.players)
+    .every(uid => requests[uid] === true);
+
+   if (bothAgree) {
+    return {
+     board: ["","","","","","","","",""],
+     turn: "❌",
+     finished: false,
+     players: game.players,
+     rematchRequests: {}
+    };
+   }
+
+   return {
+    ...game,
+    rematchRequests: requests
+   };
+  });
+ } catch(e) {
+  $("tttStatus").textContent = "Rematch error: " + e.message;
+ }
+};
 
   return {
    ...game,
