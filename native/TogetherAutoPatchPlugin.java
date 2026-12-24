@@ -28,7 +28,7 @@ import java.util.zip.ZipInputStream;
 public class TogetherAutoPatchPlugin extends Plugin {
     private static final String PREFS = "TogetherAutoPatch";
     private static final String KEY_VERSION = "patchVersion";
-    private static final String MANIFEST_URL = "https://github.com/gunawandk27-droid/Zarraa/releases/download/autopatch/latest.json";
+    private static final String MANIFEST_URL = "https://raw.githubusercontent.com/gunawandk27-droid/Zarraa/main/autopatch/latest.json";
 
     @PluginMethod
     public void checkForUpdate(PluginCall call) {
