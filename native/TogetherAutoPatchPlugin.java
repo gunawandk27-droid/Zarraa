@@ -82,9 +82,32 @@ public class TogetherAutoPatchPlugin extends Plugin {
             if (status != 200) throw new Exception("Patch download HTTP " + status);
 
             File zipFile = new File(getContext().getCacheDir(), "together-patch.zip");
-            try (InputStream in = new BufferedInputStream(connection.getInputStream()); FileOutputStream out = new FileOutputStream(zipFile)) {
-                byte[] buffer = new byte[8192]; int count;
-                while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+
+long totalBytes = connection.getContentLengthLong();
+long downloadedBytes = 0;
+
+try (InputStream in = new BufferedInputStream(connection.getInputStream());
+     FileOutputStream out = new FileOutputStream(zipFile)) {
+
+    byte[] buffer = new byte[8192];
+    int count;
+
+    while ((count = in.read(buffer)) != -1) {
+        out.write(buffer, 0, count);
+        downloadedBytes += count;
+
+        JSObject progress = new JSObject();
+        progress.put("downloaded", downloadedBytes);
+        progress.put("total", totalBytes);
+        progress.put("percent",
+            totalBytes > 0
+                ? (int)(downloadedBytes * 100 / totalBytes)
+                : -1
+        );
+
+        notifyListeners("downloadProgress", progress);
+    }
+}
             }
             String actualSha = sha256(zipFile);
             if (!actualSha.equals(expectedSha)) throw new Exception("SHA-256 mismatch. Patch rejected.");
