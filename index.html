@@ -1742,16 +1742,22 @@ $("backHome").onclick = ()=>{
  window.scrollTo({top:0,behavior:"smooth"});
 };
 
+
+
 document.querySelectorAll(".game-choice").forEach(btn=>{
  btn.onclick = ()=>{
   const game = btn.dataset.game;
 
   $("gamesStatus").classList.add("hidden");
   $("ticTacToeGame").classList.add("hidden");
+  $("snakesGame").classList.add("hidden");
 
   if(game === "tictactoe"){
    $("ticTacToeGame").classList.remove("hidden");
-  } 
+  }
+  else if(game === "snakes"){
+   $("snakesGame").classList.remove("hidden");
+  }
   else {
    $("gamesStatus").classList.remove("hidden");
    $("gamesStatus").textContent =
@@ -1760,10 +1766,16 @@ document.querySelectorAll(".game-choice").forEach(btn=>{
  };
 });
 
+$("snakesBack").onclick = ()=>{
+ $("snakesGame").classList.add("hidden");
+ $("gamesStatus").classList.remove("hidden");
+};
+
 $("tttBack").onclick = ()=>{
  $("ticTacToeGame").classList.add("hidden");
  $("gamesStatus").classList.remove("hidden");
 };
+
 
 /* =========================
    SIX TAB NAVIGATION
