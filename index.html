@@ -1202,8 +1202,28 @@ async function join(){
  }
 }
 
-$("createBtn").addEventListener("click",create);
-$("joinBtn").addEventListener("click",join);
+
+$("createBtn").addEventListener("click", async ()=>{
+  $("loginMsg").textContent = "CREATE BUTTON CLICKED";
+
+  try {
+    await create();
+  } catch(e) {
+    $("loginMsg").textContent =
+      "CREATE ERROR: " + (e.message || e);
+  }
+});
+
+$("joinBtn").addEventListener("click", async ()=>{
+  $("loginMsg").textContent = "JOIN BUTTON CLICKED";
+
+  try {
+    await join();
+  } catch(e) {
+    $("loginMsg").textContent =
+      "JOIN ERROR: " + (e.message || e);
+  }
+});
 
 $("copyBtn").onclick=async()=>{
  try{
