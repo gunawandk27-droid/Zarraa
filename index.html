@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#39c6a5">
-<title>Together 💚</title>
+<title>ZarrRaa 💚</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
@@ -152,7 +152,7 @@ button.stop{
 <div class="wrap">
 
 <div class="top">
- <div class="brand">💚 Together</div>
+ <div class="brand">💚 ZarrRaa</div>
  <div class="pill">Our little space</div>
 </div>
 
@@ -216,7 +216,7 @@ button.stop{
 
 <!-- COUNT DAY -->
 <section class="card tab-panel" data-tab="count" style="text-align:center">
- <h2>💚 Our Love Counter</h2>
+ <h2>💚 Our Love Story</h2>
  <p class="muted">Every day with you is special ❤️</p>
 
  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0">
@@ -288,12 +288,12 @@ button.stop{
  </p>
 
  <div class="row">
-  <button id="enableBuzz">Enable Buzz</button>
+  <button id="enableBuzz">Enable</button>
   <button id="disableBuzz" class="stop">Disable Buzz</button>
  </div>
 
- <button id="sendBuzz">💚 Send Buzz to Partner</button>
- <button id="testVibration" class="alt">📳 Test Direct Vibration</button>
+ <button id="sendBuzz">💚 Wake Up Your Babe</button>
+ <button id="testVibration" class="alt">📳 Test</button>
  <div id="buzzStatus" class="notice">Buzz receiving is not enabled on this phone.</div>
 </section>
 
@@ -574,35 +574,46 @@ function setup(){
  startSharedDrawing();
  startBatteryListener();
 
- // Couple members and partner UID
- offs.push(onValue(ref(db,`rooms/${room}/members`),s=>{
-  const box=$("members");
-  box.innerHTML="";
-  partnerUid=null;
+// Couple members and partner UID
+offs.push(onValue(ref(db, `rooms/${room}/members`), s => {
+  const box = $("members");
+  box.innerHTML = "";
+  partnerUid = null;
 
-  Object.entries(s.val()||{}).forEach(([id,m])=>{
-   if(id!==user.uid)partnerUid=id;
+  const members = s.val() || {};
 
-   const d=document.createElement("div");
-   d.className="person";
+  Object.entries(members).forEach(([id, m]) => {
+    if (id !== user.uid) {
+      partnerUid = id;
+    }
 
-   const a=document.createElement("div");
-   a.className="avatar";
-   a.textContent=id===user.uid?"💚":"💙";
+    const d = document.createElement("div");
+    d.className = "person";
 
-   const n=document.createElement("div");
-   const b=document.createElement("strong");
-   const small=document.createElement("div");
+    const a = document.createElement("div");
+    a.className = "avatar";
+    a.textContent = id === user.uid ? "💚" : "💙";
 
-   b.textContent=m.name||"Partner";
-   small.className="status";
-   small.textContent=id===user.uid?"This is you":"Partner";
+    const n = document.createElement("div");
+    const b = document.createElement("strong");
+    const small = document.createElement("div");
 
-   n.append(b,small);
-   d.append(a,n);
-   box.append(d);
+    b.textContent = m.name || "Your Babe";
+    small.className = "status";
+    small.textContent = id === user.uid ? "This is you" : "This is your Babe";
+
+    n.append(b, small);
+    d.append(a, n);
+    box.append(d);
   });
- }));
+
+  if (!partnerUid) {
+    const empty = document.createElement("div");
+    empty.className = "muted";
+    empty.textContent = "Waiting the Aliens...";
+    box.append(empty);
+  }
+}));
 
  ensureMap();
 
@@ -612,7 +623,7 @@ function setup(){
   Object.entries(locs).forEach(([id,l])=>{
    if(!l||!Number.isFinite(l.lat)||!Number.isFinite(l.lng))return;
 
-   const label=(l.name||"Partner")+(id===user.uid?" (you)":"");
+   const label=(l.name||"Your Babe")+(id===user.uid?" (you)":"");
 
    if(markers[id]){
     markers[id].setLatLng([l.lat,l.lng]).setPopupContent(label);
