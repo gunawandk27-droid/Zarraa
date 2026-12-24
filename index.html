@@ -2208,6 +2208,158 @@ async function startSnakes(){
   rematchRequests:{}
  };
 
+
+/* =========================
+   SNAKES & LADDERS ONLINE
+========================= */
+
+let snakesGameData = null;
+let snakesOff = null;
+
+const snakesRef = () =>
+ ref(db, `rooms/${room}/games/snakes`);
+
+const snakeJumps = {
+ 16:6, 47:26, 49:11, 56:53,
+ 62:19, 64:60, 87:24, 93:73,
+ 95:75, 98:78
+};
+
+const ladderJumps = {
+ 1:38, 4:14, 9:31, 21:42,
+ 28:84, 36:44, 51:67, 71:91,
+ 80:100
+};
+
+const diceFaces = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+
+function renderSnakes(){
+ if(!snakesGameData) return;
+
+ const g = snakesGameData;
+ const board = $("snakesBoard");
+ const myTurn = g.turn === user?.uid;
+
+ board.innerHTML = "";
+
+ for(let row=9; row>=0; row--){
+  for(let col=0; col<10; col++){
+   const number = row*10 +
+    (row%2===0 ? col+1 : 10-col);
+
+   const cell = document.createElement("div");
+   const isSpecial = snakeJumps[number] || ladderJumps[number];
+
+   cell.style.cssText = `
+    aspect-ratio:1;
+    min-width:0;
+    border-radius:7px;
+    border:1px solid #a6dcca;
+    background:${(row+col)%2===0 ? "#eafff5" : "#d9f5ee"};
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    overflow:hidden;
+    padding:2px;
+    box-sizing:border-box;
+   `;
+
+   const numberEl = document.createElement("div");
+   numberEl.textContent = number;
+   numberEl.style.cssText =
+    "font-size:clamp(9px,2.5vw,13px);font-weight:800;color:#247d70";
+
+   const specialEl = document.createElement("div");
+   specialEl.textContent =
+    snakeJumps[number] ? "🐍" :
+    ladderJumps[number] ? "🪜" : "";
+
+   specialEl.style.fontSize = "clamp(11px,3vw,19px)";
+
+   const tokens = document.createElement("div");
+   tokens.style.cssText =
+    "display:flex;gap:2px;font-size:clamp(10px,3vw,17px)";
+
+   g.players.forEach((uid,index)=>{
+    if(g.positions[uid] === number){
+     const token = document.createElement("span");
+     token.textContent = index===0 ? "🔴" : "🔵";
+     tokens.appendChild(token);
+    }
+   });
+
+   if(isSpecial){
+    cell.style.background = snakeJumps[number]
+     ? "#ffe6e6" : "#fff3cb";
+   }
+
+   cell.append(numberEl,specialEl,tokens);
+   board.appendChild(cell);
+  }
+ }
+
+ $("snakesDice").textContent =
+  g.lastRoll ? diceFaces[g.lastRoll-1] : "🎲";
+
+ $("snakesRoll").disabled = !myTurn || g.finished;
+ $("snakesRoll").textContent =
+  g.finished ? "GAME OVER" :
+  myTurn ? "🎲 ROLL DICE" : "WAITING...";
+
+ const p1 = g.positions[g.players[0]];
+ const p2 = g.positions[g.players[1]];
+
+ const myRequest = g.rematchRequests?.[user.uid];
+ const partnerUid = g.players.find(id=>id!==user.uid);
+ const partnerRequest = g.rematchRequests?.[partnerUid];
+
+ $("snakesRestart").disabled = !g.finished;
+
+ $("snakesStatus").textContent =
+  g.finished
+   ? myRequest && partnerRequest
+     ? "Starting rematch..."
+     : myRequest
+       ? "Waiting for partner to agree..."
+       : partnerRequest
+         ? "Partner requests rematch! Press Play Again to agree."
+         : (g.winner===user.uid ? "🏆 YOU WIN!" : "🏆 PARTNER WINS!")
+   : (myTurn ? "🟢 YOUR TURN" : "⏳ PARTNER'S TURN") +
+     "  |  🔴 " + p1 + "/100  🔵 " + p2 + "/100";
+}
+
+async function startSnakes(){
+ if(!room || !user) return;
+
+ const members = await get(
+  ref(db,`rooms/${room}/members`)
+ );
+
+ if(!members.exists()) return;
+
+ const ids = Object.keys(members.val()).sort();
+
+ if(ids.length!==2){
+  $("snakesStatus").textContent =
+   "Waiting for your partner...";
+  return;
+ }
+
+ const initial = {
+  players:ids,
+  positions:{
+   [ids[0]]:0,
+   [ids[1]]:0
+  },
+  turn:ids[0],
+  lastRoll:0,
+  finished:false,
+  winner:null,
+  rematchRequests:{}
+ };
+
  await runTransaction(snakesRef(),game=>
   game || initial
  );
@@ -2222,22 +2374,21 @@ async function startSnakes(){
 }
 
 $("snakesRoll").onclick = async ()=>{
- if(!snakesGameData) return;
-
- const dice = Math.floor(Math.random()*6)+1;
+ if(!snakesGameData || snakesGameData.turn!==user.uid) return;
 
  try{
   await runTransaction(snakesRef(),game=>{
    if(!game || game.finished ||
       game.turn!==user.uid) return;
 
-   let position = game.positions[user.uid] + dice;
+   const dice = Math.floor(Math.random()*6)+1;
+   let position = game.positions[user.uid]+dice;
 
-   if(position>100){
-    position = game.positions[user.uid];
-   } else {
+   if(position<=100){
     position = ladderJumps[position] ||
      snakeJumps[position] || position;
+   } else {
+    position = game.positions[user.uid];
    }
 
    const positions = {
@@ -2259,15 +2410,15 @@ $("snakesRoll").onclick = async ()=>{
   });
  }catch(e){
   $("snakesStatus").textContent =
-   "Dice error: " + e.message;
+   "Dice error: "+e.message;
  }
 };
 
 $("snakesRestart").onclick = async ()=>{
- if(!snakesGameData?.finished) return;
+ if(!snakesGameData?.finished || !user) return;
 
  try{
-  await runTransaction(snakesRef(),game=>{
+  const result = await runTransaction(snakesRef(),game=>{
    if(!game || !game.finished) return;
 
    const requests = {
@@ -2294,8 +2445,16 @@ $("snakesRestart").onclick = async ()=>{
     };
    }
 
-   return {...game,rematchRequests:requests};
+   return {
+    ...game,
+    rematchRequests:requests
+   };
   });
+
+  if(!result.committed){
+   $("snakesStatus").textContent =
+    "Could not request rematch.";
+  }
  }catch(e){
   $("snakesStatus").textContent =
    "Rematch error: "+e.message;
