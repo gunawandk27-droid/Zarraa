@@ -632,6 +632,33 @@ button.stop{
 @media(prefers-reduced-motion:reduce){.c4-drop{animation:none}}
 </style>
 
+ 
+<script>
+(function(){
+  function showError(message){
+    const box=document.getElementById("loginMsg");
+    if(box) box.textContent="DEBUG: "+message;
+  }
+
+  window.addEventListener("error",function(e){
+    showError("JavaScript: "+(e.message||e.type||"Unknown error"));
+  });
+
+  window.addEventListener("unhandledrejection",function(e){
+    const reason=e.reason;
+    showError("Promise: "+(reason?.message||String(reason)));
+  });
+
+  document.addEventListener("click",function(e){
+    const button=e.target.closest("#createBtn,#joinBtn");
+    if(button){
+      showError("Button detected. Waiting for app handler...");
+    }
+  },true);
+})();
+</script>
+
+ 
 <script type="module">
 
  import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
