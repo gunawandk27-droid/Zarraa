@@ -1876,9 +1876,13 @@ $("hugBack").onclick = () => {
    TIC TAC TOE GAME
 ========================= */
 
+
 let tttBoard = ["","","","","","","","",""];
 let tttTurn = "❌";
 let tttFinished = false;
+let tttPlayers = {};
+let tttStarted = false;
+let tttOff = null;
 
 const tttWins = [
  [0,1,2],[3,4,5],[6,7,8],
@@ -1886,53 +1890,118 @@ const tttWins = [
  [0,4,8],[2,4,6]
 ];
 
+const tttRef = () => ref(db, `rooms/${room}/games/tictactoe`);
+
 function renderTTT(){
  document.querySelectorAll(".ttt-cell").forEach((cell,i)=>{
   cell.textContent = tttBoard[i];
-  cell.disabled = tttBoard[i] !== "" || tttFinished;
+  cell.disabled =
+   !tttStarted ||
+   tttFinished ||
+   tttBoard[i] !== "" ||
+   tttPlayers[tttTurn] !== user?.uid;
  });
 
+ const winner = tttWins.find(line =>
+  line.every(i => tttBoard[i] === "❌")
+ ) ? "❌" : tttWins.find(line =>
+  line.every(i => tttBoard[i] === "⭕")
+ ) ? "⭕" : null;
+
  $("tttStatus").textContent =
-  tttFinished
-   ? (tttWins.some(line =>
-      line.every(index => tttBoard[index] === "❌")
-     ) ? "❌ wins! 🎉" :
-     tttWins.some(line =>
-      line.every(index => tttBoard[index] === "⭕")
-     ) ? "⭕ wins! 🎉" : "Draw! 🤝")
-   : "Turn: " + tttTurn;
+  !tttStarted ? "Waiting for both players..." :
+  winner ? winner + " wins! 🎉" :
+  tttFinished ? "Draw! 🤝" :
+  (tttPlayers[tttTurn] === user.uid
+   ? "Your turn: " : "Partner's turn: ") + tttTurn;
+}
+
+async function startTTT(){
+ if (!room || !user) return;
+
+ const membersSnap = await get(ref(db, `rooms/${room}/members`));
+ if (!membersSnap.exists()) return;
+
+ const ids = Object.keys(membersSnap.val()).sort();
+
+ if (ids.length !== 2) {
+  $("tttStatus").textContent = "Waiting for your partner...";
+  return;
+ }
+
+ const players = {
+  "❌": ids[0],
+  "⭕": ids[1]
+ };
+
+ const initial = {
+  board: ["","","","","","","","",""],
+  turn: "❌",
+  finished: false,
+  players
+ };
+
+ await runTransaction(tttRef(), current => current || initial);
+
+ if (tttOff) tttOff();
+
+ tttOff = onValue(tttRef(), snap => {
+  const game = snap.val();
+  if (!game) return;
+
+  tttBoard = game.board;
+  tttTurn = game.turn;
+  tttFinished = game.finished;
+  tttPlayers = game.players;
+  tttStarted = true;
+
+  renderTTT();
+ });
 }
 
 document.querySelectorAll(".ttt-cell").forEach(cell=>{
- cell.onclick = ()=>{
+ cell.onclick = async ()=>{
   const i = Number(cell.dataset.cell);
 
-  if(tttBoard[i] || tttFinished) return;
+  await runTransaction(tttRef(), game => {
+   if (!game || game.finished ||
+       game.board[i] !== "" ||
+       game.players[game.turn] !== user.uid) return;
 
-  tttBoard[i] = tttTurn;
+   const board = [...game.board];
+   board[i] = game.turn;
 
-  const won = tttWins.some(line =>
-   line.every(index => tttBoard[index] === tttTurn)
-  );
+   const won = tttWins.some(line =>
+    line.every(index => board[index] === game.turn)
+   );
 
-  if(won || tttBoard.every(Boolean)){
-   tttFinished = true;
-  } else {
-   tttTurn = tttTurn === "❌" ? "⭕" : "❌";
-  }
-
-  renderTTT();
+   return {
+    ...game,
+    board,
+    finished: won || board.every(Boolean),
+    turn: game.turn === "❌" ? "⭕" : "❌"
+   };
+  });
  };
 });
 
-$("tttRestart").onclick = ()=>{
- tttBoard = ["","","","","","","","",""];
- tttTurn = "❌";
- tttFinished = false;
- renderTTT();
+$("tttRestart").onclick = async ()=>{
+ $("tttStatus").textContent =
+  "Rematch will be added with mutual consent.";
 };
 
+document.querySelectorAll(".game-choice").forEach(button=>{
+ button.addEventListener("click", ()=>{
+  if (button.dataset.game === "tictactoe") {
+   startTTT().catch(e=>{
+    $("tttStatus").textContent = "Connection error: " + e.message;
+   });
+  }
+ });
+});
+
 renderTTT();
+
 
 </script>
 </body>
