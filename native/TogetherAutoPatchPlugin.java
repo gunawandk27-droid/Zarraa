@@ -108,7 +108,6 @@ try (InputStream in = new BufferedInputStream(connection.getInputStream());
         notifyListeners("downloadProgress", progress);
     }
 }
-            }
             String actualSha = sha256(zipFile);
             if (!actualSha.equals(expectedSha)) throw new Exception("SHA-256 mismatch. Patch rejected.");
 
