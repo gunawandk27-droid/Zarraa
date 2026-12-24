@@ -574,7 +574,19 @@ button.stop{
 </main>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+<style>
+@keyframes snakesDiceSpin{
+ 0%{transform:rotate(0deg) scale(1)}
+ 25%{transform:rotate(100deg) scale(1.16)}
+ 50%{transform:rotate(220deg) scale(.92)}
+ 75%{transform:rotate(310deg) scale(1.12)}
+ 100%{transform:rotate(360deg) scale(1)}
+}
+.snakes-dice-roll{animation:snakesDiceSpin .65s ease-in-out;display:inline-block}
+</style>
+
+</script>
 <script type="module">
 
  import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -2124,6 +2136,9 @@ const ladderJumps = {
 };
 
 const diceFaces = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+let snakesAnimatingUid = null;
+let snakesLastMoveKey = null;
+let snakesFirstSnapshot = true;
 
 function renderSnakes(){
  if(!snakesGameData) return;
@@ -2140,6 +2155,7 @@ function renderSnakes(){
     (row%2===0 ? col+1 : 10-col);
 
    const cell = document.createElement("div");
+   cell.dataset.square = number;
    const isSpecial = snakeJumps[number] || ladderJumps[number];
 
    cell.style.cssText = `
@@ -2175,7 +2191,7 @@ function renderSnakes(){
     "position:relative;z-index:5;display:flex;gap:2px;font-size:clamp(10px,3vw,17px);filter:drop-shadow(0 1px 2px white)";
 
    g.players.forEach((uid,index)=>{
-    if(g.positions[uid] === number){
+    if(uid !== snakesAnimatingUid && g.positions[uid] === number){
      const token = document.createElement("span");
      token.textContent = index===0 ? "🔴" : "🔵";
      tokens.appendChild(token);
@@ -2300,6 +2316,66 @@ function renderSnakes(){
      "  |  🔴 " + p1 + "/100  🔵 " + p2 + "/100";
 }
 
+function snakesWait(ms){
+ return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+function snakesSquareCenter(number){
+ const board = $("snakesBoard");
+ const cell = board.querySelector(`[data-square="${number}"]`);
+ if(!cell) return null;
+ const br = board.getBoundingClientRect();
+ const cr = cell.getBoundingClientRect();
+ return {
+  x: cr.left - br.left + cr.width/2,
+  y: cr.top - br.top + cr.height/2
+ };
+}
+
+async function animateSnakesMove(move){
+ if(!move || !move.uid || !snakesGameData) return;
+ snakesAnimatingUid = move.uid;
+ renderSnakes();
+
+ const board = $("snakesBoard");
+ const token = document.createElement("div");
+ token.textContent = snakesGameData.players.indexOf(move.uid)===0 ? "🔴" : "🔵";
+ token.style.cssText = "position:absolute;z-index:30;left:0;top:0;transform:translate(-50%,-50%);font-size:clamp(18px,5vw,27px);filter:drop-shadow(0 2px 3px #345);pointer-events:none;transition:left 190ms ease,top 190ms ease;";
+ board.appendChild(token);
+
+ const place = async (square,duration=190)=>{
+  const pt = snakesSquareCenter(square);
+  if(!pt) return;
+  token.style.transition = `left ${duration}ms ease,top ${duration}ms ease`;
+  token.style.left = pt.x+"px";
+  token.style.top = pt.y+"px";
+  await snakesWait(duration+35);
+ };
+
+ try{
+  const from = Number(move.from)||0;
+  const landed = Number(move.landed)||from;
+  if(from===0){
+   const first = snakesSquareCenter(1);
+   if(first){token.style.left=first.x+"px";token.style.top=first.y+"px";}
+   await snakesWait(80);
+  }else{
+   const start = snakesSquareCenter(from);
+   if(start){token.style.left=start.x+"px";token.style.top=start.y+"px";}
+  }
+  for(let n=from+1;n<=landed;n++) await place(n,175);
+  if(Number(move.to)!==landed){
+   await snakesWait(180);
+   await place(Number(move.to),750);
+  }
+  await snakesWait(120);
+ }finally{
+  token.remove();
+  snakesAnimatingUid = null;
+  renderSnakes();
+ }
+}
+
 async function startSnakes(){
  if(!room || !user) return;
 
@@ -2336,51 +2412,60 @@ async function startSnakes(){
 
  if(snakesOff) snakesOff();
 
+ snakesFirstSnapshot = true;
+ snakesLastMoveKey = null;
  snakesOff = onValue(snakesRef(),snap=>{
   if(!snap.exists()) return;
-  snakesGameData = snap.val();
-  renderSnakes();
+  const next = snap.val();
+  const move = next.lastMove || null;
+  const moveKey = move ? String(move.seq) : null;
+  const shouldAnimate = !snakesFirstSnapshot && move && moveKey !== snakesLastMoveKey;
+  snakesFirstSnapshot = false;
+  if(moveKey !== null) snakesLastMoveKey = moveKey;
+  snakesGameData = next;
+  if(shouldAnimate){
+   animateSnakesMove(move);
+  }else{
+   renderSnakes();
+  }
  });
 }
 
 $("snakesRoll").onclick = async ()=>{
  if(!snakesGameData || snakesGameData.turn!==user.uid) return;
-
+ const dice = Math.floor(Math.random()*6)+1;
+ const diceEl = $("snakesDice");
+ diceEl.classList.remove("snakes-dice-roll");
+ void diceEl.offsetWidth;
+ diceEl.classList.add("snakes-dice-roll");
+ diceEl.textContent = "🎲";
  try{
   await runTransaction(snakesRef(),game=>{
-   if(!game || game.finished ||
-      game.turn!==user.uid) return;
-
-   const dice = Math.floor(Math.random()*6)+1;
-   let position = game.positions[user.uid]+dice;
-
-   if(position<=100){
-    position = ladderJumps[position] ||
-     snakeJumps[position] || position;
-   } else {
-    position = game.positions[user.uid];
+   if(!game || game.finished || game.turn!==user.uid) return;
+   const from = Number(game.positions[user.uid]||0);
+   const landed = from + dice <= 100 ? from + dice : from;
+   let position = landed;
+   let kind = "normal";
+   if(landed !== from){
+    if(ladderJumps[landed]){ position=ladderJumps[landed]; kind="ladder"; }
+    else if(snakeJumps[landed]){ position=snakeJumps[landed]; kind="snake"; }
    }
-
-   const positions = {
-    ...game.positions,
-    [user.uid]:position
-   };
-
+   const positions = {...game.positions,[user.uid]:position};
    const won = position===100;
-
+   const seq = (game.moveSeq||0)+1;
    return {
     ...game,
     positions,
     lastRoll:dice,
+    lastMove:{uid:user.uid,from,landed,to:position,kind,seq},
+    moveSeq:seq,
     finished:won,
     winner:won ? user.uid : null,
-    turn:won ? user.uid :
-     game.players.find(id=>id!==user.uid)
+    turn:won ? user.uid : game.players.find(id=>id!==user.uid)
    };
   });
  }catch(e){
-  $("snakesStatus").textContent =
-   "Dice error: "+e.message;
+  $("snakesStatus").textContent = "Dice error: "+e.message;
  }
 };
 
