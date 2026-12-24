@@ -145,6 +145,92 @@ button.stop{
  color:#229b88!important;
  background:#eaf9f3!important
 }
+ /* ANIME VIRTUAL HUG */
+
+.anime-hug {
+  position: relative;
+  height: 190px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  gap: 5px;
+}
+
+.anime-boy,
+.anime-girl {
+  font-size: 76px;
+  position: relative;
+  display: inline-block;
+  will-change: transform;
+}
+
+.anime-boy {
+  transform: translateX(-22px);
+}
+
+.anime-girl {
+  transform: translateX(22px);
+}
+
+.anime-hug.play .anime-boy {
+  animation: boyHug 1.5s ease-in-out forwards;
+}
+
+.anime-hug.play .anime-girl {
+  animation: girlHug 1.5s ease-in-out forwards;
+}
+
+@keyframes boyHug {
+  0% { transform: translateX(-22px); }
+  45% { transform: translateX(25px) rotate(12deg); }
+  65% { transform: translateX(18px) rotate(-8deg); }
+  100% { transform: translateX(20px) scale(1.08); }
+}
+
+@keyframes girlHug {
+  0% { transform: translateX(22px); }
+  45% { transform: translateX(-25px) rotate(-12deg); }
+  65% { transform: translateX(-18px) rotate(8deg); }
+  100% { transform: translateX(-20px) scale(1.08); }
+}
+
+.floating-heart {
+  position: absolute;
+  opacity: 0;
+  font-size: 24px;
+  pointer-events: none;
+}
+
+.anime-hug.play .heart-one {
+  animation: floatHeart 1.8s ease-out;
+  left: 30%;
+}
+
+.anime-hug.play .heart-two {
+  animation: floatHeart 1.8s ease-out .2s;
+  right: 30%;
+}
+
+.anime-hug.play .heart-three {
+  animation: floatHeart 1.8s ease-out .4s;
+  left: 48%;
+}
+
+@keyframes floatHeart {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(.3);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-15px) scale(1.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-85px) scale(.8);
+  }
+}
 </style>
 </head>
 
@@ -282,6 +368,30 @@ button.stop{
 <section class="card buzz-card tab-panel" data-tab="vibration">
  <div class="buzz-heart">💚</div>
  <h2 style="text-align:center">Couple Buzz</h2>
+ <div class="notice" style="margin-top:20px;text-align:center">
+  <h2>Virtual Hug 💚</h2>
+
+  <div class="anime-hug" id="hugStage">
+    <div class="anime-boy">👦🏻</div>
+    <div class="anime-girl">👧🏻</div>
+
+    <span class="floating-heart heart-one">💗</span>
+    <span class="floating-heart heart-two">💕</span>
+    <span class="floating-heart heart-three">💚</span>
+  </div>
+
+  <p class="muted">A warm hug, even from far away.</p>
+
+  <button id="sendHug">🤗 Send a Hug</button>
+
+  <button id="hugBack" class="alt" style="display:none">
+    💚 Hug Back
+  </button>
+
+  <div id="hugStatus" class="muted">
+    Waiting for a warm hug...
+  </div>
+ </div>
  <p class="muted" style="text-align:center">
   Send a little vibration to your partner's phone, even when Together
   is not open, while the Buzz service remains active.
@@ -573,6 +683,7 @@ function setup(){
  cleanup();
  startSharedDrawing();
  startBatteryListener();
+ startVirtualHugListener();
 
 // Couple members and partner UID
 offs.push(onValue(ref(db, `rooms/${room}/members`), s => {
@@ -1515,6 +1626,106 @@ document.querySelectorAll(".nav-btn").forEach(btn=>{
   window.scrollTo({top:0,behavior:"smooth"});
  });
 });
+ /* =========================
+   VIRTUAL HUG ANIMATION
+========================= */
+
+function playHugAnimation() {
+  const stage = $("hugStage");
+
+  if (!stage) return;
+
+  stage.classList.remove("play");
+  void stage.offsetWidth;
+  stage.classList.add("play");
+}
+
+/* =========================
+   VIRTUAL HUG FIREBASE
+========================= */
+
+let lastHugSender = null;
+
+function startVirtualHugListener() {
+  if (!room || !user) return;
+
+  const inbox = ref(db, `rooms/${room}/hugs/${user.uid}`);
+
+  offs.push(onChildAdded(inbox, async snapshot => {
+    const hug = snapshot.val();
+
+    if (!hug || hug.from === user.uid) return;
+
+    lastHugSender = hug.from;
+
+    playHugAnimation();
+
+    if (hug.type === "hug") {
+      $("hugStatus").textContent =
+        (hug.fromName || "Your Babe") + " sent you a hug! 💚";
+
+      $("hugBack").style.display = "block";
+
+      if (navigator.vibrate) {
+        navigator.vibrate([120, 70, 180]);
+      }
+    }
+
+    if (hug.type === "hugback") {
+      $("hugStatus").textContent = "Your Babe hugged you back! 🥰";
+    }
+
+    await remove(snapshot.ref);
+  }));
+}
+
+/* =========================
+   SEND HUG
+========================= */
+
+async function sendVirtualHug(type, target) {
+  if (!room || !user || !target) {
+    $("hugStatus").textContent =
+      "Your partner is not connected.";
+    return;
+  }
+
+  try {
+    await push(
+      ref(db, `rooms/${room}/hugs/${target}`),
+      {
+        from: user.uid,
+        fromName: nickname || "Your Babe",
+        type: type,
+        at: Date.now()
+      }
+    );
+
+    playHugAnimation();
+
+    $("hugStatus").textContent =
+      type === "hug"
+        ? "Your hug has been sent! 💚"
+        : "You hugged back! 🥰";
+
+  } catch (error) {
+    $("hugStatus").textContent =
+      "Failed to send hug: " + error.message;
+  }
+}
+
+/* =========================
+   BUTTON EVENTS
+========================= */
+
+$("sendHug").onclick = () => {
+  sendVirtualHug("hug", partnerUid);
+};
+
+$("hugBack").onclick = () => {
+  sendVirtualHug("hugback", lastHugSender);
+  $("hugBack").style.display = "none";
+};
 </script>
 </body>
 </html>
