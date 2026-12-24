@@ -555,7 +555,7 @@ button.stop{
  import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{registerPlugin}from"https://esm.sh/@capacitor/core@7.4.3";
 import{getAuth,signInAnonymously,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getDatabase,ref,get,set,onValue,onChildAdded,push,remove}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import{getDatabase,ref,get,set,onValue,onChildAdded,push,remove,runTransaction,onDisconnect,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const TogetherLocation=registerPlugin("TogetherLocation");
 
