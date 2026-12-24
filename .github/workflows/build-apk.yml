@@ -6,10 +6,16 @@ name: Build Together APK
   push:
     branches:
       - main
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,6 +43,24 @@ jobs:
       - name: Create Android project
         run: npx cap add android
 
+      - name: Set Android version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="1.0.0"
+          fi
+
+          VERSION_CODE="${GITHUB_RUN_NUMBER}"
+
+          GRADLE_FILE="android/app/build.gradle"
+
+          sed -i "s/versionCode [0-9]*/versionCode ${VERSION_CODE}/" "$GRADLE_FILE"
+          sed -i "s/versionName \"[^\"]*\"/versionName \"${VERSION}\"/" "$GRADLE_FILE"
+
+          echo "Building version $VERSION ($VERSION_CODE)"
+
       - name: Add and register native background services
         run: |
           mkdir -p android/app/src/main/java/com/together/couple
@@ -48,6 +72,7 @@ jobs:
 
           python3 - <<'PY'
           from pathlib import Path
+          import re
 
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           s = manifest.read_text()
@@ -97,11 +122,9 @@ jobs:
           ]
 
           for service in services:
-              if 'Together' in service:
-                  import re
-                  match = re.search(r'android:name="com\.together\.couple\.(\w+)"', service)
-                  if match and match.group(1) not in s:
-                      s = s.replace('</application>', service + '\n    </application>', 1)
+              match = re.search(r'android:name="com\.together\.couple\.(\w+)"', service)
+              if match and match.group(1) not in s:
+                  s = s.replace('</application>', service + '\n    </application>', 1)
 
           manifest.write_text(s)
 
@@ -131,8 +154,16 @@ jobs:
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug --stacktrace
 
-      - name: Upload APK
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Together-Background-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Together ${{ github.ref_name }}
+          generate_release_notes: true
+          files: android/app/build/outputs/apk/debug/app-debug.apk
