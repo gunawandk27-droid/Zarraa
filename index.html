@@ -2304,50 +2304,58 @@ document.querySelectorAll(".ttt-cell").forEach(cell=>{
  };
 });
 
+
 $("tttRestart").onclick = async ()=>{
- if (!tttFinished || !tttStarted || !user) return;
+  if (!tttFinished || !tttStarted || !user) return;
 
- try {
-  await runTransaction(tttRef(), game => {
-   if (!game || !game.finished) return;
+  try {
+    await runTransaction(tttRef(), game => {
+      if (!game || !game.finished) return;
 
-   const requests = {
-    ...(game.rematchRequests || {}),
-    [user.uid]: true
-   };
+      const requests = {
+        ...(game.rematchRequests || {}),
+        [user.uid]: true
+      };
 
-   const bothAgree = Object.values(game.players)
-    .every(uid => requests[uid] === true);
+      const bothAgree = Object.values(game.players)
+        .every(uid => requests[uid] === true);
 
-   if (bothAgree) {
- const winnerSymbol = tttWins.find(line =>
-  line.every(index => game.board[index] === "❌")
- ) ? "❌" : tttWins.find(line =>
-  line.every(index => game.board[index] === "⭕")
- ) ? "⭕" : null;
+      if (bothAgree) {
+        const winnerSymbol = tttWins.find(line =>
+          line.every(index => game.board[index] === "❌")
+        ) ? "❌" : tttWins.find(line =>
+          line.every(index => game.board[index] === "⭕")
+        ) ? "⭕" : null;
 
- const winnerUid = winnerSymbol
-  ? game.players[winnerSymbol]
-  : null;
+        const winnerUid = winnerSymbol
+          ? game.players[winnerSymbol]
+          : null;
 
- const loserUid = winnerSymbol
-  ? game.players[winnerSymbol === "❌" ? "⭕" : "❌"]
-  : null;
+        const loserUid = winnerSymbol
+          ? game.players[winnerSymbol === "❌" ? "⭕" : "❌"]
+          : null;
 
- return {
-  board: ["","","","","","","","",""],
-  turn: "❌",
-  finished: false,
-  players: winnerUid
-   ? {"❌":winnerUid,"⭕":loserUid}
-   : game.players,
-  rematchRequests: {}
- };
-   }
- } catch(e) {
-  $("tttStatus").textContent = "Rematch error: " + e.message;
- }
+        return {
+          board: ["","","","","","","","",""],
+          turn: "❌",
+          finished: false,
+          players: winnerUid
+            ? {"❌":winnerUid,"⭕":loserUid}
+            : game.players,
+          rematchRequests: {}
+        };
+      }
+
+      return {
+        ...game,
+        rematchRequests: requests
+      };
+    });
+  } catch(e) {
+    $("tttStatus").textContent = "Rematch error: " + e.message;
+  }
 };
+
 
 document.querySelectorAll(".game-choice").forEach(button=>{
  button.addEventListener("click", ()=>{
