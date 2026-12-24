@@ -67,6 +67,36 @@ button.stop{
 .row{display:flex;gap:9px}
 .row>*{flex:1;min-width:0}
 .hidden{display:none!important}
+ 
+/* TIC TAC TOE BOARD */
+#tttBoard{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:13px;
+ max-width:340px;
+ margin:20px auto!important;
+}
+
+.ttt-cell{
+ aspect-ratio:1/1;
+ min-height:85px;
+ font-size:34px;
+ font-weight:800;
+ border-radius:16px;
+ background:#eafff8;
+ border:2px solid #8bd9c7;
+ color:#278f83;
+}
+
+.ttt-cell:disabled{
+ opacity:1;
+ cursor:default;
+}
+
+#tttRestart{
+ margin-bottom:10px;
+}
+ 
 .code{
  font-size:25px;letter-spacing:5px;font-weight:850;
  text-align:center;color:#278e86;padding:13px;
