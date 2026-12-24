@@ -157,7 +157,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Together-Background-APK-${{ github.run_id }}-${{ github.run_attempt }}
+          name: Together-APK-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publish GitHub Release
