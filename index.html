@@ -2634,16 +2634,14 @@ async function animateSnakesMove(move){
  }
 }
 
+
 async function startSnakes(){
  if(!room || !user) return;
-
- const ids = Object.entries(members.val())
- .sort((a,b)=>(a[1]?.joinedAt||0)-(b[1]?.joinedAt||0))
- .map(([uid])=>uid);
-
  if(!members.exists()) return;
 
- const ids = Object.keys(members.val()).sort();
+ const ids = Object.entries(members.val())
+  .sort((a,b)=>(a[1]?.joinedAt||0)-(b[1]?.joinedAt||0))
+  .map(([uid])=>uid);
 
  if(ids.length!==2){
   $("snakesStatus").textContent =
