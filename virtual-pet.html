@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#39c6a5">
+<title>Virtual Pet | Together</title>
+<style>
+:root{--mint:#38bfa5;--blue:#55a9df;--ink:#244b4a;--muted:#789594}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;color:var(--ink);background:linear-gradient(145deg,#f1fff8,#eef7ff 65%,#fff)}
+main{max-width:520px;margin:auto;padding:16px 15px 35px}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 16px}
+h1{font-size:25px;margin:3px 0}h2{font-size:17px;margin:0 0 12px}
+.muted{font-size:13px;color:var(--muted);line-height:1.5}
+.card{background:#ffffffed;border:1px solid #dcefe9;border-radius:22px;padding:17px;margin:12px 0;box-shadow:0 10px 30px #438f8d12}
+button{border:0;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:750;cursor:pointer;background:linear-gradient(100deg,var(--mint),var(--blue));color:white}
+button.alt{background:#fff;color:#318e87;border:1px solid #cde8e2}
+#petScene{height:300px;border-radius:18px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 72%,#fff 0,#e6fbf4 42%,#dff0ff 100%)}
+#petScene canvas{display:block;width:100%;height:100%}
+.pet-name{text-align:center;margin:12px 0 2px;font-size:20px;font-weight:850}
+.pet-level{text-align:center;color:var(--muted);font-size:12px}
+.color-list{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:39px;height:39px;border-radius:50%;padding:0;border:3px solid white;box-shadow:0 0 0 1px #cfe6df}
+.swatch.active{box-shadow:0 0 0 3px #38bfa5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#f0faf7;border:1px solid #e0f1eb;border-radius:14px;padding:11px 8px;text-align:center}
+.stat strong{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
+.meter{height:7px;background:#dceee8;border-radius:20px;overflow:hidden;margin-top:7px}.meter i{display:block;height:100%;width:75%;background:linear-gradient(90deg,#39c6a5,#55a9df);border-radius:20px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.actions button{padding:13px 4px}
+#petMessage{text-align:center;min-height:20px;margin:12px 0 0}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="muted">TOGETHER • OUR LITTLE WORLD</div><h1>🐾 Virtual Pet</h1></div><button class="alt" onclick="history.back()">← Back</button></header>
+<section class="card">
+ <div id="petScene" aria-label="Interactive 3D kitten"></div>
+ <div class="pet-name">Our Little Kitty</div>
+ <div class="pet-level">Level 1 • Baby Cat ✨</div>
+</section>
+<section class="card">
+ <h2>Choose your kitty's color</h2>
+ <div class="color-list" id="colors">
+  <button class="swatch active" data-color="#f5eee2" style="background:#f5eee2" aria-label="Cream"></button>
+  <button class="swatch" data-color="#e99a45" style="background:#e99a45" aria-label="Orange"></button>
+  <button class="swatch" data-color="#929ba8" style="background:#929ba8" aria-label="Gray"></button>
+  <button class="swatch" data-color="#33343b" style="background:#33343b" aria-label="Black"></button>
+  <button class="swatch" data-color="#ffffff" style="background:#fff" aria-label="White"></button>
+  <button class="swatch" data-color="#9b7057" style="background:#9b7057" aria-label="Brown"></button>
+ </div>
+ <p class="muted">You can change the color whenever you want.</p>
+</section>
+<section class="card">
+ <h2>Kitty's condition</h2>
+ <div class="stats">
+  <div class="stat"><strong id="hunger">75%</strong><span>🍖 Hunger</span><div class="meter"><i id="hungerBar"></i></div></div>
+  <div class="stat"><strong id="energy">80%</strong><span>⚡ Energy</span><div class="meter"><i id="energyBar"></i></div></div>
+  <div class="stat"><strong id="happy">90%</strong><span>💚 Happiness</span><div class="meter"><i id="happyBar"></i></div></div>
+ </div>
+</section>
+<section class="card">
+ <h2>Spend some time together</h2>
+ <div class="actions">
+  <button id="feed">🍖 Feed</button>
+  <button id="play">🧶 Play</button>
+  <button id="sleep">💤 Sleep</button>
+ </div>
+ <p class="muted" id="petMessage">Your kitty is happy to see you both!</p>
+</section>
+<p class="muted" style="text-align:center">A little friend for the two of you 💚</p>
+</main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getDatabase, ref, get, onValue, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+const firebaseConfig = {
+ apiKey: "AIzaSyB18p5ASRmTsh2c4YOiSB2bV7YHxYYn-ik",
+ authDomain: "together-90cb3.firebaseapp.com",
+ databaseURL: "https://together-90cb3-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId: "together-90cb3",
+ storageBucket: "together-90cb3.firebasestorage.app",
+ messagingSenderId: "114136196092",
+ appId: "1:114136196092:web:93a848f27fb9ef68f48879",
+ measurementId: "G-GJMZFQ7FCJ"
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getDatabase(firebaseApp);
+const petMessage = document.getElementById('petMessage');
+let petRef = null;
+let petReady = false;
+let currentPet = null;
+const defaultPet = {
+ name: "Our Little Kitty",
+ color: "#f5eee2",
+ hunger: 75,
+ energy: 80,
+ happy: 90,
+ level: 1,
+ createdAt: Date.now(),
+ updatedAt: Date.now()
+};
+const clamp = value => Math.max(0, Math.min(100, Number(value) || 0));
+const host=document.getElementById('petScene');
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(34,host.clientWidth/host.clientHeight,.1,100);
+camera.position.set(0,1.4,7.6);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(host.clientWidth,host.clientHeight);
+renderer.shadowMap.enabled=true;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x9ac9bd,2.1));
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(-3,6,5);key.castShadow=true;scene.add(key);
+const kitty=new THREE.Group();scene.add(kitty);
+const fur=new THREE.MeshStandardMaterial({color:'#f5eee2',roughness:.82});
+const pink=new THREE.MeshStandardMaterial({color:'#eaa2a4',roughness:.7});
+const dark=new THREE.MeshStandardMaterial({color:'#34404a',roughness:.45});
+const eyeWhite=new THREE.MeshStandardMaterial({color:'#fff',roughness:.35});
+function sphere(parent,material,pos,scale){const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),material);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+sphere(kitty,fur,[0,-.35,0],[1.05,.95,.72]);
+const head=new THREE.Group();head.position.set(0,.65,.08);kitty.add(head);
+sphere(head,fur,[0,0,0],[.92,.82,.72]);
+function ear(x,rot){const e=new THREE.Mesh(new THREE.ConeGeometry(.27,.62,4),fur);e.position.set(x,.68,.02);e.rotation.z=rot;e.rotation.y=x<0?-.12:.12;e.castShadow=true;head.add(e);const inner=new THREE.Mesh(new THREE.ConeGeometry(.14,.38,4),pink);inner.position.set(x,.69,.19);inner.rotation.z=rot;head.add(inner)}
+ear(-.59,.28);ear(.59,-.28);
+for(const x of [-.34,.34]){sphere(head,eyeWhite,[x,.04,.61],[.19,.23,.09]);sphere(head,dark,[x,.02,.69],[.085,.13,.05]);sphere(head,eyeWhite,[x-.025,.075,.735],[.035,.045,.02])}
+sphere(head,pink,[0,-.19,.72],[.09,.065,.045]);
+sphere(head,eyeWhite,[-.105,-.29,.66],[.17,.12,.11]);sphere(head,eyeWhite,[.105,-.29,.66],[.17,.12,.11]);
+for(const x of [-.63,.63])for(const z of [-.35,.35])sphere(kitty,fur,[x,-.9,z],[.23,.42,.24]);
+const tailCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(.82,-.45,-.1),new THREE.Vector3(1.25,-.2,-.08),new THREE.Vector3(1.35,.35,-.08),new THREE.Vector3(1.08,.58,-.08)]);
+const tail=new THREE.Mesh(new THREE.TubeGeometry(tailCurve,28,.12,12,false),fur);tail.castShadow=true;kitty.add(tail);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(2.1,64),new THREE.MeshBasicMaterial({color:0xc8eee2,transparent:true,opacity:.45}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.25;scene.add(floor);
+let mode='idle';
+function updateStats(){
+ if(!currentPet) return;
+ [['hunger',clamp(currentPet.hunger)],['energy',clamp(currentPet.energy)],['happy',clamp(currentPet.happy)]].forEach(([id,v])=>{
+  document.getElementById(id).textContent=v+'%';
+  document.getElementById(id+'Bar').style.width=v+'%';
+ });
+ document.querySelectorAll('.swatch').forEach(btn=>{
+  const selected=btn.dataset.color===currentPet.color;
+  btn.classList.toggle('active',selected);
+ });
+ fur.color.set(currentPet.color || defaultPet.color);
+ document.querySelector('.pet-name').textContent=currentPet.name || defaultPet.name;
+ document.querySelector('.pet-level').textContent=`Level ${currentPet.level||1} • Baby Cat ✨`;
+}
+function showActionMessage(type, byPartner=false){
+ const messages={
+  feed:'Yummy! Kitty enjoyed the meal. 🍖',
+  play:'Mew! Kitty had so much fun! 🧶',
+  sleep:'Shhh... kitty is taking a cozy nap. 💤'
+ };
+ petMessage.textContent=(byPartner?'Your partner ':'')+messages[type];
+ mode=type;
+}
+async function changePet(action, value){
+ if(!petReady || !petRef) {
+  petMessage.textContent='Please wait until your kitty connects.';
+  return;
+ }
+ try{
+  const result=await runTransaction(petRef, pet=>{
+   if(!pet) pet={...defaultPet};
+   if(action==='color'){
+    pet.color=value;
+   }else if(action==='feed'){
+    pet.hunger=clamp(pet.hunger+22);
+    pet.happy=clamp(pet.happy+4);
+   }else if(action==='play'){
+    pet.happy=clamp(pet.happy+18);
+    pet.energy=clamp(pet.energy-14);
+    pet.hunger=clamp(pet.hunger-8);
+   }else if(action==='sleep'){
+    pet.energy=clamp(pet.energy+28);
+   }
+   pet.updatedAt=Date.now();
+   pet.lastAction={type:action,by:auth.currentUser.uid,at:Date.now()};
+   return pet;
+  },{applyLocally:false});
+  if(result.committed && action!=='color') showActionMessage(action);
+ }catch(error){
+  petMessage.textContent='Could not update kitty: '+(error.code||error.message);
+ }
+}
+document.querySelectorAll('.swatch').forEach(btn=>btn.addEventListener('click',()=>changePet('color',btn.dataset.color)));
+document.getElementById('feed').onclick=()=>changePet('feed');
+document.getElementById('play').onclick=()=>changePet('play');
+document.getElementById('sleep').onclick=()=>changePet('sleep');
+
+async function connectSharedPet(firebaseUser){
+ const room=localStorage.getItem('together_room');
+ if(!room){
+  petMessage.textContent='Please connect your Together account first, then open Virtual Pet again.';
+  return;
+ }
+ try{
+  const memberSnap=await get(ref(db,`rooms/${room}/members/${firebaseUser.uid}`));
+  if(!memberSnap.exists()){
+   petMessage.textContent='This account is not a member of this couple room. Please return to Together and reconnect.';
+   return;
+  }
+  petRef=ref(db,`rooms/${room}/virtualPet`);
+  await runTransaction(petRef,pet=>pet||{...defaultPet,createdAt:Date.now(),updatedAt:Date.now()},{applyLocally:false});
+  onValue(petRef,snapshot=>{
+   if(!snapshot.exists()) return;
+   const next=snapshot.val();
+   const previousAction=currentPet?.lastAction;
+   currentPet=next;
+   updateStats();
+   if(next.lastAction && next.lastAction.by!==firebaseUser.uid &&
+      (!previousAction || previousAction.at!==next.lastAction.at)){
+    showActionMessage(next.lastAction.type,true);
+   }else if(!petReady){
+    petMessage.textContent='Your shared kitty is ready! Take care of it together. 💚';
+   }
+   petReady=true;
+  },error=>{
+   petMessage.textContent='Cannot read shared kitty: '+(error.code||error.message);
+  });
+ }catch(error){
+  petMessage.textContent='Connection error: '+(error.code||error.message);
+ }
+}
+onAuthStateChanged(auth,async firebaseUser=>{
+ if(firebaseUser){
+  await connectSharedPet(firebaseUser);
+ }else{
+  try{await signInAnonymously(auth);}
+  catch(error){petMessage.textContent='Sign-in error: '+(error.code||error.message);}
+ }
+});
+let t=0;function animate(){requestAnimationFrame(animate);t+=.016;kitty.position.y=Math.sin(t*2)*.045;kitty.rotation.y=Math.sin(t*.55)*.12;kitty.rotation.z=mode==='sleep'?Math.sin(t*1.4)*.035:0;tail.rotation.x=Math.sin(t*2.1)*.16;renderer.render(scene,camera)}animate();
+new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}).observe(host);
+updateStats();
+</script>
+</body>
+</html>
