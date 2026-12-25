@@ -349,6 +349,8 @@ let growthBounce=0;
 let walkUntil = 0;
 let nextWalk = Date.now() + 5000;
 let walkDirection = 1;
+let groomingUntil = 0;
+let nextGrooming = Date.now() + 15000;
 function updateStats(){
  if(!currentPet) return;
  [['hunger',clamp(currentPet.hunger)],['energy',clamp(currentPet.energy)],['happy',clamp(currentPet.happy)]].forEach(([id,v])=>{
@@ -528,6 +530,8 @@ let t=0;
 function animate(){
  requestAnimationFrame(animate);
  t+=0.016;
+
+ const now = Date.now();
 // Automatic walking and leg animation
 if(now > nextWalk && now > walkUntil){
  walkDirection = Math.random() > 0.5 ? 1 : -1;
