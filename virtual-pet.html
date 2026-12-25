@@ -578,12 +578,9 @@ if(now < walkUntil){
  catLegs.forEach(leg=>{
   leg.rotation.x *= 0.8;
 if(now < groomingUntil){
- catLegs[1].rotation.z =
-  -0.75 + Math.sin(t*10)*0.12;
-}else{
- catLegs[1].rotation.z *= 0.8;
-}
- });
+ catLegs.forEach(leg=>{
+ leg.rotation.x *= 0.8;
+});
 }
 
 // Breathing
