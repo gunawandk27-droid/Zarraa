@@ -292,7 +292,7 @@ heart.style.cssText = `
  pointer-events:none;
  animation:heartFloat 1s ease-out forwards;
 `;
-document.getElementById('pet-container').appendChild(heart);
+document.getElementById('petScene').appendChild(heart);
 setTimeout(()=>heart.remove(),1000);
 });
 const fur=new THREE.MeshStandardMaterial({color:'#f5eee2',roughness:.82});
