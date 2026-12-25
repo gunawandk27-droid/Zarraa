@@ -546,7 +546,8 @@ if(
 if(
  now > nextWalk &&
  now > walkUntil &&
- now > groomingUntil
+ now > groomingUntil &&
+ now > petReactionUntil
 ){
  walkDirection = Math.random() > 0.5 ? 1 : -1;
  walkUntil = now + 1800;
