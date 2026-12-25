@@ -20,6 +20,32 @@ button.alt{background:#fff;color:#318e87;border:1px solid #cde8e2}
 #petScene canvas{display:block;width:100%;height:100%}
 .pet-name{text-align:center;margin:12px 0 2px;font-size:20px;font-weight:850}
 .pet-level{text-align:center;color:var(--muted);font-size:12px}
+.growth{
+ max-width:260px;
+ margin:10px auto 0;
+ text-align:center;
+}
+.growth-label{
+ font-size:11px;
+ color:var(--muted);
+ display:flex;
+ justify-content:space-between;
+ margin-bottom:5px;
+}
+.growth-meter{
+ height:8px;
+ border-radius:20px;
+ background:#dceee8;
+ overflow:hidden;
+}
+.growth-meter i{
+ display:block;
+ height:100%;
+ width:0;
+ background:linear-gradient(90deg,#39c6a5,#55a9df);
+ border-radius:20px;
+ transition:width .35s;
+}
 .color-list{display:flex;gap:10px;flex-wrap:wrap}
 .swatch{width:39px;height:39px;border-radius:50%;padding:0;border:3px solid white;box-shadow:0 0 0 1px #cfe6df}
 .swatch.active{box-shadow:0 0 0 3px #38bfa5}
@@ -39,6 +65,13 @@ button.alt{background:#fff;color:#318e87;border:1px solid #cde8e2}
  <div id="petScene" aria-label="Interactive 3D kitten"></div>
  <div class="pet-name">Our Little Kitty</div>
  <div class="pet-level">Level 1 • Baby Cat ✨</div>
+<div class="growth">
+  <div class="growth-label">
+    <span id="growthStage">Baby Cat</span>
+    <span id="growthXp">0 / 50 XP</span>
+  </div>
+  <div class="growth-meter"><i id="growthBar"></i></div>
+</div>
 </section>
 <section class="card">
  <h2>Choose your kitty's color</h2>
@@ -101,10 +134,18 @@ const defaultPet = {
  energy: 80,
  happy: 90,
  level: 1,
+ xp: 0,
+ createdAt: Date.now(),
  createdAt: Date.now(),
  updatedAt: Date.now()
 };
 const clamp = value => Math.max(0, Math.min(100, Number(value) || 0));
+ const stageForLevel = level =>
+ level >= 10 ? 'Adult Cat' :
+ level >= 5 ? 'Teen Cat' :
+ level >= 3 ? 'Kitten' : 'Baby Cat';
+
+const xpNeeded = level => Math.max(50, Number(level || 1) * 50);
 const host=document.getElementById('petScene');
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(34,host.clientWidth/host.clientHeight,.1,100);
@@ -148,7 +189,18 @@ function updateStats(){
  });
  fur.color.set(currentPet.color || defaultPet.color);
  document.querySelector('.pet-name').textContent=currentPet.name || defaultPet.name;
- document.querySelector('.pet-level').textContent=`Level ${currentPet.level||1} • Baby Cat ✨`;
+ const level=Math.max(1,Number(currentPet.level)||1);
+const xp=Math.max(0,Number(currentPet.xp)||0);
+const needed=xpNeeded(level);
+const stage=stageForLevel(level);
+
+document.querySelector('.pet-level').textContent=`Level ${level} • ${stage} ✨`;
+document.getElementById('growthStage').textContent=stage;
+document.getElementById('growthXp').textContent=`${xp} / ${needed} XP`;
+document.getElementById('growthBar').style.width=Math.min(100,xp/needed*100)+'%';
+
+const size=level>=7?1.2:level>=5?1.1:level>=3?1:0.88;
+kitty.scale.setScalar(size);
 }
 function showActionMessage(type, byPartner=false){
  const messages={
@@ -167,20 +219,37 @@ async function changePet(action, value){
  try{
   const result=await runTransaction(petRef, pet=>{
    if(!pet) pet={...defaultPet};
-   if(action==='color'){
-    pet.color=value;
-   }else if(action==='feed'){
-    pet.hunger=clamp(pet.hunger+22);
-    pet.happy=clamp(pet.happy+4);
-   }else if(action==='play'){
-    pet.happy=clamp(pet.happy+18);
-    pet.energy=clamp(pet.energy-14);
-    pet.hunger=clamp(pet.hunger-8);
-   }else if(action==='sleep'){
-    pet.energy=clamp(pet.energy+28);
-   }
+   const oldLevel=Math.max(1,Number(pet.level)||1);
+pet.xp=Math.max(0,Number(pet.xp)||0);
+pet.level=oldLevel;
+
+if(action==='color'){
+ pet.color=value;
+}else if(action==='feed'){
+ pet.hunger=clamp(pet.hunger+22);
+ pet.happy=clamp(pet.happy+4);
+ pet.xp+=5;
+}else if(action==='play'){
+ pet.happy=clamp(pet.happy+18);
+ pet.energy=clamp(pet.energy-14);
+ pet.hunger=clamp(pet.hunger-8);
+ pet.xp+=12;
+}else if(action==='sleep'){
+ pet.energy=clamp(pet.energy+28);
+ pet.xp+=4;
+}
+
+while(pet.xp>=xpNeeded(pet.level)){
+ pet.xp-=xpNeeded(pet.level);
+ pet.level++;
+}
    pet.updatedAt=Date.now();
-   pet.lastAction={type:action,by:auth.currentUser.uid,at:Date.now()};
+   pet.lastAction={
+ type:action,
+ by:auth.currentUser.uid,
+ at:Date.now(),
+ level:pet.level
+};
    return pet;
   },{applyLocally:false});
   if(result.committed && action!=='color') showActionMessage(action);
