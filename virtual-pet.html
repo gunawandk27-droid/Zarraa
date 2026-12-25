@@ -334,6 +334,9 @@ let blinkTimer = 0;
 let blinkValue = 0;
 let targetPetScale=0.88;
 let growthBounce=0;
+let walkUntil = 0;
+let nextWalk = Date.now() + 5000;
+let walkDirection = 1;
 function updateStats(){
  if(!currentPet) return;
  [['hunger',clamp(currentPet.hunger)],['energy',clamp(currentPet.energy)],['happy',clamp(currentPet.happy)]].forEach(([id,v])=>{
@@ -513,6 +516,23 @@ let t=0;
 function animate(){
  requestAnimationFrame(animate);
  t+=0.016;
+ // Automatic walking
+const now = Date.now();
+
+if(now > nextWalk && now > walkUntil){
+ walkDirection = Math.random() > 0.5 ? 1 : -1;
+ walkUntil = now + 1800;
+ nextWalk = now + 7000 + Math.random()*5000;
+}
+
+if(now < walkUntil){
+ kitty.position.x += walkDirection * 0.0025;
+ kitty.position.x = Math.max(
+ -1.4,
+ Math.min(1.4, kitty.position.x)
+);
+ kitty.rotation.y = walkDirection * 0.25;
+}else{
 
  kitty.scale.lerp(
   new THREE.Vector3(targetPetScale,targetPetScale,targetPetScale),
@@ -523,7 +543,8 @@ function animate(){
  kitty.position.y =
  Math.sin(t*2)*.045 +
  growthBounce +
- (Date.now()<petReactionUntil ? Math.abs(Math.sin(t*10))*.12 : 0);
+ (Date.now()<petReactionUntil ? Math.abs(Math.sin(t*10))*.12 : 0) +
+ (now < walkUntil ? Math.abs(Math.sin(t*12))*.06 : 0);
  kitty.scale.y *= 1 + Math.sin(t*2)*.008;
 
 // Head movement and pet reaction
