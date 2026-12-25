@@ -16,6 +16,12 @@ h1{font-size:25px;margin:3px 0}h2{font-size:17px;margin:0 0 12px}
 .card{background:#ffffffed;border:1px solid #dcefe9;border-radius:22px;padding:17px;margin:12px 0;box-shadow:0 10px 30px #438f8d12}
 button{border:0;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:750;cursor:pointer;background:linear-gradient(100deg,var(--mint),var(--blue));color:white}
 button.alt{background:#fff;color:#318e87;border:1px solid #cde8e2}
+ button:disabled{
+ opacity:.4;
+ cursor:not-allowed;
+ filter:grayscale(1);
+ transform:none;
+ }
 #petScene{height:300px;border-radius:18px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 72%,#fff 0,#e6fbf4 42%,#dff0ff 100%)}
 #petScene canvas{display:block;width:100%;height:100%}
 .pet-name{text-align:center;margin:12px 0 2px;font-size:20px;font-weight:850}
@@ -202,6 +208,29 @@ document.getElementById('growthBar').style.width=Math.min(100,xp/needed*100)+'%'
 
 const size=level>=10?1.2:level>=5?1.1:level>=3?1:0.88;
 targetPetScale=size;
+
+// Sick condition
+const isSick =
+ clamp(currentPet.hunger) <= 0 ||
+ clamp(currentPet.energy) <= 0 ||
+ clamp(currentPet.happy) <= 0;
+
+// Disable skill buttons
+document.getElementById('feed').disabled =
+ clamp(currentPet.hunger) >= 100;
+
+document.getElementById('play').disabled =
+ isSick ||
+ clamp(currentPet.energy) <= 0 ||
+ clamp(currentPet.hunger) <= 0;
+
+document.getElementById('sleep').disabled =
+ clamp(currentPet.energy) >= 100;
+
+// Sick status
+if(isSick){
+ petMessage.textContent = '🤒 Kitty is sick! Please take care of it.';
+}
 }
 function showActionMessage(type, byPartner=false){
  const messages={
