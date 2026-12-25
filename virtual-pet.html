@@ -324,7 +324,19 @@ sphere(head,pink,[0,-.19,.72],[.09,.065,.045]);
  [.09,.025,.035]
 );
 sphere(head,eyeWhite,[-.105,-.29,.66],[.17,.12,.11]);sphere(head,eyeWhite,[.105,-.29,.66],[.17,.12,.11]);
-for(const x of [-.63,.63])for(const z of [-.35,.35])sphere(kitty,fur,[x,-.9,z],[.23,.42,.24]);
+const catLegs=[];
+
+for(const x of [-.63,.63]){
+ for(const z of [-.35,.35]){
+  const leg=sphere(
+   kitty,
+   fur,
+   [x,-.9,z],
+   [.23,.42,.24]
+  );
+  catLegs.push(leg);
+ }
+}
 const tailCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(.82,-.45,-.1),new THREE.Vector3(1.25,-.2,-.08),new THREE.Vector3(1.35,.35,-.08),new THREE.Vector3(1.08,.58,-.08)]);
 const tail=new THREE.Mesh(new THREE.TubeGeometry(tailCurve,28,.12,12,false),fur);tail.castShadow=true;kitty.add(tail);
 const floor=new THREE.Mesh(new THREE.CircleGeometry(2.1,64),new THREE.MeshBasicMaterial({color:0xc8eee2,transparent:true,opacity:.45}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.25;scene.add(floor);
@@ -533,6 +545,16 @@ if(now < walkUntil){
 );
  kitty.rotation.y = walkDirection * 0.25;
 }else{
+ 
+ // Walking legs animation
+catLegs.forEach((leg,i)=>{
+ if(now < walkUntil){
+  leg.rotation.x =
+   Math.sin(t*12 + (i%2)*Math.PI) * 0.35;
+ }else{
+  leg.rotation.x *= 0.8;
+ }
+});
 
  kitty.scale.lerp(
   new THREE.Vector3(targetPetScale,targetPetScale,targetPetScale),
