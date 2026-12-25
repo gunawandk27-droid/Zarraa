@@ -532,12 +532,31 @@ function animate(){
  t+=0.016;
 
  const now = Date.now();
+
+ // Automatic grooming schedule
+if(
+ now >= nextGrooming &&
+ now >= walkUntil &&
+ now >= petReactionUntil
+){
+ groomingUntil = now + 4000;
+ nextGrooming = now + 25000 + Math.random()*15000;
+}
+ 
 // Automatic walking and leg animation
-if(now > nextWalk && now > walkUntil){
+if(
+ now > nextWalk &&
+ now > walkUntil &&
+ now > groomingUntil
+){
  walkDirection = Math.random() > 0.5 ? 1 : -1;
  walkUntil = now + 1800;
  nextWalk = now + 7000 + Math.random()*5000;
 }
+ if(now < groomingUntil){
+ catLegs[1].rotation.z =
+  -0.75 + Math.sin(t*10)*0.12;
+ }
 
 if(now < walkUntil){
  kitty.position.x += walkDirection * 0.0025;
@@ -558,19 +577,30 @@ if(now < walkUntil){
 
  catLegs.forEach(leg=>{
   leg.rotation.x *= 0.8;
+if(now < groomingUntil){
+ catLegs[1].rotation.z =
+  -0.75 + Math.sin(t*10)*0.12;
+}else{
+ catLegs[1].rotation.z *= 0.8;
+}
  });
 }
 
- // Breathing
- kitty.position.y =
+// Breathing
+kitty.position.y =
  Math.sin(t*2)*.045 +
  growthBounce +
  (Date.now()<petReactionUntil ? Math.abs(Math.sin(t*10))*.12 : 0) +
- (now < walkUntil ? Math.abs(Math.sin(t*12))*.06 : 0);
- kitty.scale.y *= 1 + Math.sin(t*2)*.008;
+ (now < walkUntil ? Math.abs(Math.sin(t*12))*.06 : 0) +
+ (now < groomingUntil ? -0.08 : 0);
+
+kitty.scale.y *= 1 + Math.sin(t*2)*.008;
 
 // Head movement and pet reaction
-if(Date.now()<petReactionUntil){
+if(now < groomingUntil){
+ head.rotation.x = 0.28 + Math.sin(t*10)*0.06;
+ head.rotation.z = 0.08;
+}else if(Date.now()<petReactionUntil){
  head.rotation.x=Math.sin(t*12)*.12;
  head.rotation.z=Math.sin(t*9)*.10;
 }else{
@@ -629,7 +659,9 @@ if(now < walkUntil){
 
  // Cute body sway
 kitty.rotation.x =
- Date.now()<petReactionUntil
+ now < groomingUntil
+ ? -0.12
+ : Date.now()<petReactionUntil
  ? Math.sin(t*8)*0.07
  : Math.sin(t*1.5)*0.025;
  kitty.rotation.z=mode==='sleep'
