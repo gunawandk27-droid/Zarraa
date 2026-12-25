@@ -61,6 +61,11 @@ button.alt{background:#fff;color:#318e87;border:1px solid #cde8e2}
 .meter{height:7px;background:#dceee8;border-radius:20px;overflow:hidden;margin-top:7px}.meter i{display:block;height:100%;width:75%;background:linear-gradient(90deg,#39c6a5,#55a9df);border-radius:20px}
 .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .actions button{padding:13px 4px}
+.actions button small{
+ display:block;
+ font-size:10px;
+ margin-top:4px;
+ }
 #petMessage{text-align:center;min-height:20px;margin:12px 0 0}
 </style>
 </head>
@@ -102,9 +107,20 @@ button.alt{background:#fff;color:#318e87;border:1px solid #cde8e2}
 <section class="card">
  <h2>Spend some time together</h2>
  <div class="actions">
-  <button id="feed">🍖 Feed</button>
-  <button id="play">🧶 Play</button>
-  <button id="sleep">💤 Sleep</button>
+  <button id="feed">
+    🍖 Feed
+    <small id="feedCooldown"></small>
+  </button>
+
+  <button id="play">
+    🧶 Play
+    <small id="playCooldown"></small>
+  </button>
+
+  <button id="sleep">
+    💤 Sleep
+    <small id="sleepCooldown"></small>
+  </button>
  </div>
  <p class="muted" id="petMessage">Your kitty is happy to see you both!</p>
 </section>
@@ -133,6 +149,53 @@ const petMessage = document.getElementById('petMessage');
 let petRef = null;
 let petReady = false;
 let currentPet = null;
+let cooldownTimer = null;
+
+function updateCooldowns(){
+ if(!currentPet) return;
+
+ const cooldowns = currentPet.cooldowns || {};
+ const now = Date.now();
+
+ const isSick =
+  clamp(currentPet.hunger) <= 0 ||
+  clamp(currentPet.energy) <= 0 ||
+  clamp(currentPet.happy) <= 0;
+
+ ['feed','play','sleep'].forEach(skill=>{
+  const button = document.getElementById(skill);
+  const label = document.getElementById(skill+'Cooldown');
+
+  const remaining = Math.max(
+   0,
+   (cooldowns[skill] || 0) - now
+  );
+
+  if(label){
+   label.textContent = remaining > 0
+    ? Math.ceil(remaining/1000)+'s'
+    : '';
+  }
+
+  let blocked = remaining > 0;
+
+  if(skill === 'feed' && clamp(currentPet.hunger) >= 100){
+   blocked = true;
+  }
+
+  if(skill === 'play' && isSick){
+   blocked = true;
+  }
+
+  if(skill === 'sleep' && clamp(currentPet.energy) >= 100){
+   blocked = true;
+  }
+
+  button.disabled = blocked;
+ });
+}
+
+cooldownTimer = setInterval(updateCooldowns,1000);
 const defaultPet = {
  name: "Our Little Kitty",
  color: "#f5eee2",
@@ -151,6 +214,11 @@ const clamp = value => Math.max(0, Math.min(100, Number(value) || 0));
  level >= 3 ? 'Kitten' : 'Baby Cat';
 
 const xpNeeded = level => Math.max(50, Number(level || 1) * 50);
+ const SKILL_COOLDOWNS = {
+ feed: 60 * 1000,
+ play: 2 * 60 * 1000,
+ sleep: 10 * 60 * 1000
+};
 const host=document.getElementById('petScene');
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(34,host.clientWidth/host.clientHeight,.1,100);
@@ -231,6 +299,8 @@ document.getElementById('sleep').disabled =
 if(isSick){
  petMessage.textContent = '🤒 Kitty is sick! Please take care of it.';
 }
+
+updateCooldowns();
 }
 function showActionMessage(type, byPartner=false){
  const messages={
@@ -252,6 +322,16 @@ async function changePet(action, value){
    const oldLevel=Math.max(1,Number(pet.level)||1);
 pet.xp=Math.max(0,Number(pet.xp)||0);
 pet.level=oldLevel;
+
+pet.cooldowns = pet.cooldowns || {};
+
+if(SKILL_COOLDOWNS[action]){
+ const remaining=(pet.cooldowns[action] || 0)-Date.now();
+
+ if(remaining>0) return;
+
+ pet.cooldowns[action]=Date.now()+SKILL_COOLDOWNS[action];
+}
 
 if(action==='color'){
  pet.color=value;
