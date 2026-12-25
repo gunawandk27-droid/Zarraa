@@ -618,21 +618,7 @@ if(now < groomingUntil){
  head.rotation.z=Math.sin(t*1.2)*.025;
 }
  
-// Ear movement
-if(Date.now()<petReactionUntil){
- window.catEars.forEach((ear,i)=>{
-  ear.rotation.z =
-   (i===0 ? 0.28 : -0.28) +
-   Math.sin(t*14)*0.12;
- });
-}else{
- window.catEars.forEach((ear,i)=>{
-  ear.rotation.z =
-   (i===0 ? 0.28 : -0.28) +
-   Math.sin(t*2)*0.025;
- });
-}
- 
+
  // Eye blinking
 blinkTimer += 0.016;
 
