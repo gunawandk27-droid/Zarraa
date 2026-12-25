@@ -149,6 +149,7 @@ const petMessage = document.getElementById('petMessage');
 let petRef = null;
 let petReady = false;
 let currentPet = null;
+let decayTimer = null;
 let cooldownTimer = null;
 
 function updateCooldowns(){
@@ -204,6 +205,7 @@ const defaultPet = {
  happy: 90,
  level: 1,
  xp: 0,
+ lastDecayAt: Date.now(),
  createdAt: Date.now(),
  updatedAt: Date.now()
 };
@@ -214,6 +216,40 @@ const clamp = value => Math.max(0, Math.min(100, Number(value) || 0));
  level >= 3 ? 'Kitten' : 'Baby Cat';
 
 const xpNeeded = level => Math.max(50, Number(level || 1) * 50);
+const DECAY_INTERVAL = 5 * 60 * 1000;
+
+async function applyPetDecay(){
+ if(!petReady || !petRef) return;
+
+ try{
+  await runTransaction(petRef, pet=>{
+   if(!pet) return pet;
+
+   const now = Date.now();
+   const last = Number(pet.lastDecayAt);
+
+if(!Number.isFinite(last) || last <= 0){
+ pet.lastDecayAt = now;
+ return pet;
+}
+
+const intervals = Math.floor((now-last)/DECAY_INTERVAL);
+
+   if(intervals <= 0) return;
+
+   pet.hunger = clamp(pet.hunger - intervals);
+   pet.energy = clamp(pet.energy - intervals);
+   pet.happy = clamp(pet.happy - intervals);
+
+   pet.lastDecayAt = last + intervals * DECAY_INTERVAL;
+   pet.updatedAt = now;
+
+   return pet;
+  },{applyLocally:false});
+ }catch(error){
+  console.error('Pet decay error:',error);
+ }
+}
  const SKILL_COOLDOWNS = {
  feed: 60 * 1000,
  play: 2 * 60 * 1000,
@@ -405,6 +441,11 @@ if(Number(next.level)>oldLevel){
     petMessage.textContent='Your shared kitty is ready! Take care of it together. 💚';
    }
    petReady=true;
+   applyPetDecay();
+
+if(!decayTimer){
+ decayTimer = setInterval(applyPetDecay,30000);
+}
   },error=>{
    petMessage.textContent='Cannot read shared kitty: '+(error.code||error.message);
   });
