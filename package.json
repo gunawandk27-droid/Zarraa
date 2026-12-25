@@ -6,7 +6,7 @@
   "scripts": {
   "build": "mkdir -p www && cp index.html www/index.html && cp virtual-pet.html www/virtual-pet.html",
   "assets:generate": "capacitor-assets generate --android"
-  }
+  },
   "dependencies": {
     "@capacitor/core": "^7.4.3"
   },
