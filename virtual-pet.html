@@ -645,8 +645,10 @@ if(blinkTimer > 3.9){
 }
 
 catEyes.forEach(eye=>{
- const sleepy = currentPet && currentPet.energy <= 20;
- const closed = sleepy ? 0.08 : (1-blinkValue*.92);
+  const sleepy = currentPet && currentPet.energy <= 20;
+const closed = sleepy
+ ? 0.35 + Math.sin(t*2)*0.08
+ : (1-blinkValue*.92);
  eye.scale.y = .23 * closed;
 });
 
@@ -673,8 +675,8 @@ if(now >= groomingUntil && now >= petReactionUntil){
   }else if(mood === 'hungry'){
    ear.rotation.z = base + Math.sin(t*5)*0.09;
   }else{
-   ear.rotation.z = base;
-  }
+ ear.rotation.z = base + Math.sin(t*2)*0.025;
+}
  });
 }
  
