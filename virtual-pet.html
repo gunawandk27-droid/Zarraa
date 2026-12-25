@@ -592,7 +592,7 @@ kitty.position.y =
  (now < walkUntil ? Math.abs(Math.sin(t*12))*.06 : 0) +
  (now < groomingUntil ? -0.08 : 0);
 
-kitty.scale.y *= 1 + Math.sin(t*2)*.008;
+kitty.scale.y = targetPetScale * (1 + Math.sin(t*2)*.008);
 
 // Head movement and pet reaction
 if(now < groomingUntil){
