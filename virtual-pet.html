@@ -216,7 +216,7 @@ const clamp = value => Math.max(0, Math.min(100, Number(value) || 0));
  level >= 3 ? 'Kitten' : 'Baby Cat';
 
 const xpNeeded = level => Math.max(50, Number(level || 1) * 50);
-const DECAY_INTERVAL = 5 * 60 * 1000;
+const DECAY_INTERVAL = 2 * 60 * 1000;
 
 async function applyPetDecay(){
  if(!petReady || !petRef) return;
