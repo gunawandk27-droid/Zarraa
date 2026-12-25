@@ -528,25 +528,13 @@ let t=0;
 function animate(){
  requestAnimationFrame(animate);
  t+=0.016;
- // Automatic walking
-const now = Date.now();
-
+// Automatic walking and leg animation
 if(now > nextWalk && now > walkUntil){
  walkDirection = Math.random() > 0.5 ? 1 : -1;
  walkUntil = now + 1800;
  nextWalk = now + 7000 + Math.random()*5000;
 }
 
-if(now < walkUntil){
- kitty.position.x += walkDirection * 0.0025;
- kitty.position.x = Math.max(
- -1.4,
- Math.min(1.4, kitty.position.x)
-);
- kitty.rotation.y = walkDirection * 0.25;
-}else{
- 
-// Walking and leg animation
 if(now < walkUntil){
  kitty.position.x += walkDirection * 0.0025;
 
@@ -559,7 +547,7 @@ if(now < walkUntil){
 
  catLegs.forEach((leg,i)=>{
   leg.rotation.x =
-   Math.sin(t*12 + (i%2)*Math.PI) * 0.35;
+   Math.sin(t*12 + (i%2)*Math.PI)*0.35;
  });
 }else{
  kitty.rotation.y = Math.sin(t*.55)*.12;
