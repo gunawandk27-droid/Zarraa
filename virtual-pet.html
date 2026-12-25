@@ -553,30 +553,6 @@ if(
  walkUntil = now + 1800;
  nextWalk = now + 7000 + Math.random()*5000;
 }
- if(now < groomingUntil){
- catLegs[1].rotation.z =
-  -0.75 + Math.sin(t*10)*0.12;
- }
-
-if(now < walkUntil){
- kitty.position.x += walkDirection * 0.0025;
-
- kitty.position.x = Math.max(
-  -1.4,
-  Math.min(1.4, kitty.position.x)
- );
-
- kitty.rotation.y = walkDirection * 0.25;
-
- catLegs.forEach((leg,i)=>{
-  leg.rotation.x =
-   Math.sin(t*12 + (i%2)*Math.PI)*0.35;
- });
-}else{
- kitty.rotation.y = Math.sin(t*.55)*.12;
-
- catLegs.forEach(leg=>{
-  leg.rotation.x *= 0.8;
 // Grooming paw animation
 if(now < groomingUntil){
  catLegs[1].rotation.z =
@@ -607,6 +583,7 @@ if(now < walkUntil){
   leg.rotation.x *= 0.8;
  });
 }
+ 
 // Breathing
 kitty.position.y =
  Math.sin(t*2)*.045 +
