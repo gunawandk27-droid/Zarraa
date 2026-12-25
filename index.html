@@ -900,6 +900,25 @@ offs.push(onValue(ref(db, `rooms/${room}/members`), s => {
   }
 }));
 
+// Auto-start games when the second player joins
+offs.push(onValue(ref(db, `rooms/${room}/members`), s => {
+  const ids = Object.keys(s.val() || {}).sort();
+
+  if (ids.length !== 2) return;
+
+  if (!$("snakesGame").classList.contains("hidden") && !snakesOff) {
+    startSnakes().catch(e => {
+      $("snakesStatus").textContent = "Connection error: " + e.message;
+    });
+  }
+
+  if (!$("connect4Game").classList.contains("hidden") && !c4Off) {
+    startConnect4().catch(e => {
+      $("c4Status").textContent = "Connection error: " + e.message;
+    });
+  }
+}));
+
  ensureMap();
 
  offs.push(onValue(ref(db,`rooms/${room}/locations`),s=>{
