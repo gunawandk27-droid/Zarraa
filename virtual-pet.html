@@ -317,7 +317,12 @@ for(const x of [-.34,.34]){
  sphere(head,dark,[x,.02,.69],[.085,.13,.05]);
  sphere(head,eyeWhite,[x-.025,.075,.735],[.035,.045,.02]);
 }
-
+const catMouth = sphere(
+ head,
+ dark,
+ [0,-.22,.68],
+ [.09,.025,.025]
+);
 const catLegs=[];
 
 for(const x of [-.63,.63]){
