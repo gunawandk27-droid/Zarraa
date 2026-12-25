@@ -678,9 +678,19 @@ if(now >= groomingUntil && now >= petReactionUntil){
  });
 }
  
- // Mood mouth animation
+// Mood mouth animation
 if(mood === 'hungry'){
  catMouth.scale.y = .025 + Math.abs(Math.sin(t*5))*.07;
+}else if(mood === 'sleepy'){
+ catMouth.scale.y = .012;
+}else if(mood === 'happy'){
+ catMouth.scale.y = .025 + Math.abs(Math.sin(t*10))*.09;
+}else if(now < talkingUntil){
+ catMouth.scale.y = .025 + Math.abs(Math.sin(t*14))*.12;
+}else{
+ catMouth.scale.y = .025;
+}
+
 // Mood head animation
 if(now >= groomingUntil && now >= petReactionUntil){
  if(mood === 'sleepy'){
@@ -696,13 +706,6 @@ if(now >= groomingUntil && now >= petReactionUntil){
   head.rotation.x = Math.sin(t*1.5)*.035;
   head.rotation.z = Math.sin(t*1.2)*.025;
  }
-}
-}else if(mood === 'happy'){
- catMouth.scale.y = .025 + Math.abs(Math.sin(t*10))*.09;
-}else if(now < talkingUntil){
- catMouth.scale.y = .025 + Math.abs(Math.sin(t*14))*.12;
-}else{
- catMouth.scale.y = .025;
 }
 
 // Tail movement
