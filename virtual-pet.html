@@ -268,6 +268,15 @@ host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x9ac9bd,2.1));
 const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(-3,6,5);key.castShadow=true;scene.add(key);
 const kitty=new THREE.Group();scene.add(kitty);
+ let petReactionUntil = 0;
+
+renderer.domElement.addEventListener('pointerdown',()=>{
+ petReactionUntil = Date.now()+1200;
+ talkingUntil = Date.now()+1200;
+ growthBounce = 0.25;
+ mode = 'happy';
+ petMessage.textContent = 'Meeeow! 😻';
+});
 const fur=new THREE.MeshStandardMaterial({color:'#f5eee2',roughness:.82});
 const pink=new THREE.MeshStandardMaterial({color:'#eaa2a4',roughness:.7});
 const dark=new THREE.MeshStandardMaterial({color:'#34404a',roughness:.45});
@@ -276,7 +285,10 @@ function sphere(parent,material,pos,scale){const m=new THREE.Mesh(new THREE.Sphe
 sphere(kitty,fur,[0,-.35,0],[1.05,.95,.72]);
 const head=new THREE.Group();head.position.set(0,.65,.08);kitty.add(head);
 sphere(head,fur,[0,0,0],[.92,.82,.72]);
-function ear(x,rot){const e=new THREE.Mesh(new THREE.ConeGeometry(.27,.62,4),fur);e.position.set(x,.68,.02);e.rotation.z=rot;e.rotation.y=x<0?-.12:.12;e.castShadow=true;head.add(e);const inner=new THREE.Mesh(new THREE.ConeGeometry(.14,.38,4),pink);inner.position.set(x,.69,.19);inner.rotation.z=rot;head.add(inner)}
+function ear(x,rot){const e=new THREE.Mesh(new THREE.ConeGeometry(.27,.62,4),fur);e.position.set(x,.68,.02);e.rotation.z=rot;e.rotation.y=x<0?-.12:.12;e.castShadow=true;head.add(e);
+
+if(!window.catEars) window.catEars=[];
+window.catEars.push(e);const inner=new THREE.Mesh(new THREE.ConeGeometry(.14,.38,4),pink);inner.position.set(x,.69,.19);inner.rotation.z=rot;head.add(inner)}
 ear(-.59,.28);ear(.59,-.28);
 const catEyes=[];
 for(const x of [-.34,.34]){
@@ -490,12 +502,20 @@ function animate(){
  );
 
  // Breathing
- kitty.position.y=Math.sin(t*2)*.045+growthBounce;
+ kitty.position.y =
+ Math.sin(t*2)*.045 +
+ growthBounce +
+ (Date.now()<petReactionUntil ? Math.abs(Math.sin(t*10))*.12 : 0);
  kitty.scale.y *= 1 + Math.sin(t*2)*.008;
 
- // Head movement
+// Head movement and pet reaction
+if(Date.now()<petReactionUntil){
+ head.rotation.x=Math.sin(t*12)*.12;
+ head.rotation.z=Math.sin(t*9)*.10;
+}else{
  head.rotation.x=Math.sin(t*1.5)*.035;
  head.rotation.z=Math.sin(t*1.2)*.025;
+}
 
  // Eye blinking
 blinkTimer += 0.016;
@@ -520,7 +540,13 @@ catEyes.forEach(eye=>{
  }
 
  // Tail movement
+ if(Date.now()<petReactionUntil){
+ tail.rotation.x=Math.sin(t*12)*.35;
+ tail.rotation.z=Math.sin(t*8)*.18;
+}else{
  tail.rotation.x=Math.sin(t*2.1)*.16;
+ tail.rotation.z=0;
+ }
 
  kitty.rotation.y=Math.sin(t*.55)*.12;
  kitty.rotation.z=mode==='sleep'
