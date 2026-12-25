@@ -2214,12 +2214,25 @@ $("tttRestart").onclick = async ()=>{
    const bothAgree = Object.values(game.players)
     .every(uid => requests[uid] === true);
 
-   if (bothAgree) {
+      if (bothAgree) {
+    const winnerSymbol = ["❌","⭕"].find(symbol =>
+     tttWins.some(line =>
+      line.every(index => game.board[index] === symbol)
+     )
+    );
+
+    const nextPlayers = winnerSymbol
+     ? {
+        "❌": game.players[winnerSymbol],
+        "⭕": game.players[winnerSymbol === "❌" ? "⭕" : "❌"]
+       }
+     : game.players;
+
     return {
      board: ["","","","","","","","",""],
      turn: "❌",
      finished: false,
-     players: game.players,
+     players: nextPlayers,
      rematchRequests: {}
     };
    }
@@ -2620,14 +2633,18 @@ $("snakesRestart").onclick = async ()=>{
     requests[uid]===true
    );
 
-   if(bothAgree){
+      if(bothAgree){
+    const nextPlayers = game.winner
+     ? [game.winner, game.players.find(uid=>uid!==game.winner)]
+     : game.players;
+
     return {
-     players:game.players,
+     players:nextPlayers,
      positions:{
-      [game.players[0]]:0,
-      [game.players[1]]:0
+      [nextPlayers[0]]:0,
+      [nextPlayers[1]]:0
      },
-     turn:game.players[0],
+     turn:nextPlayers[0],
      lastRoll:0,
      finished:false,
      winner:null,
@@ -2835,7 +2852,11 @@ $("c4Restart").onclick=async()=>{
    if(!game || !game.finished) return;
    const requests={...(game.rematchRequests||{}),[user.uid]:true};
    if(game.players.every(uid=>requests[uid]===true)){
-    return c4Initial(game.players);
+ const nextPlayers = game.winner
+  ? [game.winner, game.players.find(uid=>uid!==game.winner)]
+  : game.players;
+
+ return c4Initial(nextPlayers);
    }
    return {...game,rematchRequests:requests};
   });
