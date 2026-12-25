@@ -309,7 +309,6 @@ if(!window.catEars) window.catEars=[];
 window.catEars.push(e);const inner=new THREE.Mesh(new THREE.ConeGeometry(.14,.38,4),pink);inner.position.set(x,.69,.19);inner.rotation.z=rot;head.add(inner)}
 ear(-.59,.28);ear(.59,-.28);
 const catEyes=[];
-const catEyeLids=[];
 
 for(const x of [-.34,.34]){
  const eye=sphere(head,eyeWhite,[x,.04,.61],[.19,.23,.09]);
@@ -317,9 +316,6 @@ for(const x of [-.34,.34]){
 
  sphere(head,dark,[x,.02,.69],[.085,.13,.05]);
  sphere(head,eyeWhite,[x-.025,.075,.735],[.035,.045,.02]);
-
- const lid=sphere(head,fur,[x,.52,.77],[.195,.23,.075]);
- catEyeLids.push(lid);
 }
 
 const catLegs=[];
