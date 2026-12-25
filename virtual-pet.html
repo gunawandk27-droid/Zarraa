@@ -546,20 +546,28 @@ if(now < walkUntil){
  kitty.rotation.y = walkDirection * 0.25;
 }else{
  
- // Walking legs animation
-catLegs.forEach((leg,i)=>{
- if(now < walkUntil){
+// Walking and leg animation
+if(now < walkUntil){
+ kitty.position.x += walkDirection * 0.0025;
+
+ kitty.position.x = Math.max(
+  -1.4,
+  Math.min(1.4, kitty.position.x)
+ );
+
+ kitty.rotation.y = walkDirection * 0.25;
+
+ catLegs.forEach((leg,i)=>{
   leg.rotation.x =
    Math.sin(t*12 + (i%2)*Math.PI) * 0.35;
- }else{
-  leg.rotation.x *= 0.8;
- }
-});
+ });
+}else{
+ kitty.rotation.y = Math.sin(t*.55)*.12;
 
- kitty.scale.lerp(
-  new THREE.Vector3(targetPetScale,targetPetScale,targetPetScale),
-  0.06
- );
+ catLegs.forEach(leg=>{
+  leg.rotation.x *= 0.8;
+ });
+}
 
  // Breathing
  kitty.position.y =
