@@ -344,6 +344,7 @@ let talkingUntil = 0;
 let blinkTimer = 0;
 let blinkValue = 0;
 let targetPetScale=0.88;
+let currentPetScale=0.88;
 let growthBounce=0;
 let walkUntil = 0;
 let nextWalk = Date.now() + 5000;
@@ -578,7 +579,10 @@ if(now < groomingUntil){
 // Walking animation
 if(now < walkUntil && now >= groomingUntil){
  kitty.position.x += walkDirection * 0.0025;
- kitty.position.x = Math.max(-1.4,Math.min(1.4,kitty.position.x));
+ kitty.position.x = Math.max(
+ -1.4,
+ Math.min(1.4, kitty.position.x)
+);
  kitty.rotation.y = walkDirection * 0.25;
 }else{
  kitty.rotation.y = Math.sin(t*.55)*.12;
@@ -592,14 +596,14 @@ kitty.position.y =
  (now < walkUntil ? Math.abs(Math.sin(t*12))*.06 : 0) +
  (now < groomingUntil ? -0.08 : 0);
 
+currentPetScale += (targetPetScale-currentPetScale)*0.04;
+
 const breath = 1 + Math.sin(t*2)*.008;
 
-kitty.scale.x += (targetPetScale - kitty.scale.x)*0.04;
-kitty.scale.y += (targetPetScale - kitty.scale.y)*0.04;
-kitty.scale.z += (targetPetScale - kitty.scale.z)*0.04;
-
-kitty.scale.y *= breath;
-
+kitty.scale.x = currentPetScale;
+kitty.scale.y = currentPetScale * breath;
+kitty.scale.z = currentPetScale;
+ 
  // Happy purring
 if(currentPet && currentPet.happy >= 80){
  kitty.position.z = Math.sin(t*22)*0.018;
