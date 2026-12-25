@@ -136,7 +136,6 @@ const defaultPet = {
  level: 1,
  xp: 0,
  createdAt: Date.now(),
- createdAt: Date.now(),
  updatedAt: Date.now()
 };
 const clamp = value => Math.max(0, Math.min(100, Number(value) || 0));
@@ -177,6 +176,8 @@ const tailCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(.82,-.45,-.1),new 
 const tail=new THREE.Mesh(new THREE.TubeGeometry(tailCurve,28,.12,12,false),fur);tail.castShadow=true;kitty.add(tail);
 const floor=new THREE.Mesh(new THREE.CircleGeometry(2.1,64),new THREE.MeshBasicMaterial({color:0xc8eee2,transparent:true,opacity:.45}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.25;scene.add(floor);
 let mode='idle';
+let targetPetScale=0.88;
+let growthBounce=0;
 function updateStats(){
  if(!currentPet) return;
  [['hunger',clamp(currentPet.hunger)],['energy',clamp(currentPet.energy)],['happy',clamp(currentPet.happy)]].forEach(([id,v])=>{
@@ -199,9 +200,8 @@ document.getElementById('growthStage').textContent=stage;
 document.getElementById('growthXp').textContent=`${xp} / ${needed} XP`;
 document.getElementById('growthBar').style.width=Math.min(100,xp/needed*100)+'%';
 
-const size=level>=7?1.2:level>=5?1.1:level>=3?1:0.88;
-kitty.scale.setScalar(size);
-}
+const size=level>=10?1.2:level>=5?1.1:level>=3?1:0.88;
+targetPetScale=size;
 function showActionMessage(type, byPartner=false){
  const messages={
   feed:'Yummy! Kitty enjoyed the meal. 🍖',
@@ -280,8 +280,14 @@ async function connectSharedPet(firebaseUser){
    if(!snapshot.exists()) return;
    const next=snapshot.val();
    const previousAction=currentPet?.lastAction;
-   currentPet=next;
-   updateStats();
+   const oldLevel=Number(currentPet?.level)||1;
+currentPet=next;
+updateStats();
+
+if(Number(next.level)>oldLevel){
+ growthBounce=0.35;
+ petMessage.textContent='🎉 Kitty is growing! Welcome to '+stageForLevel(next.level)+'!';
+}
    if(next.lastAction && next.lastAction.by!==firebaseUser.uid &&
       (!previousAction || previousAction.at!==next.lastAction.at)){
     showActionMessage(next.lastAction.type,true);
@@ -304,7 +310,11 @@ onAuthStateChanged(auth,async firebaseUser=>{
   catch(error){petMessage.textContent='Sign-in error: '+(error.code||error.message);}
  }
 });
-let t=0;function animate(){requestAnimationFrame(animate);t+=.016;kitty.position.y=Math.sin(t*2)*.045;kitty.rotation.y=Math.sin(t*.55)*.12;kitty.rotation.z=mode==='sleep'?Math.sin(t*1.4)*.035:0;tail.rotation.x=Math.sin(t*2.1)*.16;renderer.render(scene,camera)}animate();
+let t=0;function animate(){requestAnimationFrame(animate);t+=.016;kitty.scale.lerp(
+ new THREE.Vector3(targetPetScale,targetPetScale,targetPetScale),
+ 0.06
+);kitty.position.y=Math.sin(t*2)*.045+growthBounce;
+growthBounce*=0.88;kitty.rotation.y=Math.sin(t*.55)*.12;kitty.rotation.z=mode==='sleep'?Math.sin(t*1.4)*.035:0;tail.rotation.x=Math.sin(t*2.1)*.16;renderer.render(scene,camera)}animate();
 new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}).observe(host);
 updateStats();
 </script>
