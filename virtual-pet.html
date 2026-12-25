@@ -67,6 +67,11 @@ button.alt{background:#fff;color:#318e87;border:1px solid #cde8e2}
  margin-top:4px;
  }
 #petMessage{text-align:center;min-height:20px;margin:12px 0 0}
+ @keyframes heartFloat{
+ 0%{transform:translate(-50%,0) scale(.5);opacity:0}
+ 30%{opacity:1}
+ 100%{transform:translate(-50%,-70px) scale(1.4);opacity:0}
+ }
 </style>
 </head>
 <body>
@@ -276,6 +281,19 @@ renderer.domElement.addEventListener('pointerdown',()=>{
  growthBounce = 0.25;
  mode = 'happy';
  petMessage.textContent = 'Meeeow! 😻';
+ 
+ const heart = document.createElement('div');
+heart.textContent = '❤️';
+heart.style.cssText = `
+ position:absolute;
+ left:50%;
+ top:35%;
+ font-size:28px;
+ pointer-events:none;
+ animation:heartFloat 1s ease-out forwards;
+`;
+document.getElementById('pet-container').appendChild(heart);
+setTimeout(()=>heart.remove(),1000);
 });
 const fur=new THREE.MeshStandardMaterial({color:'#f5eee2',roughness:.82});
 const pink=new THREE.MeshStandardMaterial({color:'#eaa2a4',roughness:.7});
@@ -516,7 +534,22 @@ if(Date.now()<petReactionUntil){
  head.rotation.x=Math.sin(t*1.5)*.035;
  head.rotation.z=Math.sin(t*1.2)*.025;
 }
-
+ 
+// Ear movement
+if(Date.now()<petReactionUntil){
+ window.catEars.forEach((ear,i)=>{
+  ear.rotation.z =
+   (i===0 ? 0.28 : -0.28) +
+   Math.sin(t*14)*0.12;
+ });
+}else{
+ window.catEars.forEach((ear,i)=>{
+  ear.rotation.z =
+   (i===0 ? 0.28 : -0.28) +
+   Math.sin(t*2)*0.025;
+ });
+}
+ 
  // Eye blinking
 blinkTimer += 0.016;
 
@@ -549,6 +582,11 @@ catEyes.forEach(eye=>{
  }
 
  kitty.rotation.y=Math.sin(t*.55)*.12;
+ // Cute body sway
+kitty.rotation.x =
+ Date.now()<petReactionUntil
+ ? Math.sin(t*8)*0.07
+ : Math.sin(t*1.5)*0.025;
  kitty.rotation.z=mode==='sleep'
   ? Math.sin(t*1.4)*.035
   : 0;
