@@ -630,9 +630,8 @@ if(blinkTimer > 3.9){
  blinkTimer = 0;
 }
 
-catEyeLids.forEach(lid=>{
- lid.position.y = -.32 + blinkValue*.36;
- lid.scale.y = .23 * blinkValue;
+catEyes.forEach(eye=>{
+ eye.scale.y = .23 * (1-blinkValue*.92);
 });
  
  // Talking mouth
