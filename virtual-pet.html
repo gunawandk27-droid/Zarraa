@@ -337,7 +337,7 @@ const intervals = Math.floor((now-last)/DECAY_INTERVAL);
  const SKILL_COOLDOWNS = {
  feed: 60 * 1000,
  play: 2 * 60 * 1000,
- sleep: 10 * 60 * 1000
+ sleep: 2 * 60 * 1000
 };
 const host=document.getElementById('petScene');
 const scene=new THREE.Scene();
@@ -695,10 +695,10 @@ if(action==='color'){
  pet.happy=clamp(pet.happy+18);
  pet.energy=clamp(pet.energy-14);
  pet.hunger=clamp(pet.hunger-8);
- pet.xp+=12;
+ pet.xp+=7;
 }else if(action==='sleep'){
  pet.energy=clamp(pet.energy+28);
- pet.xp+=4;
+ pet.xp+=6;
 }else if(action==='personality'){
  pet.personality=value;
 }else if(action==='accessory'){
