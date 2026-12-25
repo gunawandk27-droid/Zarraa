@@ -1035,11 +1035,14 @@ async function create(){
   const now=Date.now();
 
   await set(ref(db,`rooms/${c}`),{
-   members:{
-    [user.uid]:{name:nickname,joinedAt:now}
-   }
-  });
-
+ hostUid:user.uid,
+ members:{
+  [user.uid]:{
+   name:nickname,
+   joinedAt:now
+  }
+ }
+});
   await set(ref(db,`invites/${c}`),{
    room:c,createdAt:now
   });
